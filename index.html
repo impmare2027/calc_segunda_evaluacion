@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EEF2EF">
+<link rel="icon" href="data:,">
+<title>Cálculo Diferencial e Integral I — Evaluación: noción de límite · CCH Oriente</title>
+<style>
+  :root{
+    --paper:#EEF2EF;
+    --paper-line:rgba(22,35,58,0.07);
+    --card:#FFFFFF;
+    --ink:#16233A;
+    --ink-soft:#4A5A75;
+    --wire:#C2CBC5;
+    --edge:#D7DDD9;
+    --line-blue:#2B6CB0;
+    --area-1:#FFA53D;
+    --area-2:#FF6F59;
+    --correct:#2F855A;
+    --correct-bg:#E7F3EC;
+    --incorrect:#C1443D;
+    --incorrect-bg:#FBEAE9;
+    --chip-bg:#FFF6E9;
+    --chip-edge:#E0A94A;
+    --chip-ink:#6B4A16;
+    --radius:14px;
+    --shadow:0 2px 10px rgba(22,35,58,0.08), 0 1px 2px rgba(22,35,58,0.06);
+    --sans:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --serif:Georgia, 'Times New Roman', serif;
+    --mono:ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    --hdr-h:72px;
+    --pad:16px;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink); line-height:1.5;
+    background:
+      repeating-linear-gradient(0deg, var(--paper-line) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, var(--paper-line) 0 1px, transparent 1px 32px),
+      var(--paper);
+    overflow-x:hidden;
+  }
+  body.arrastrando{ user-select:none; -webkit-user-select:none; cursor:grabbing; }
+  h1,h2,h3{ font-family:var(--serif); font-weight:600; margin:0 0 .4em; color:var(--ink); }
+  button{ font-family:inherit; touch-action:manipulation; }
+  .mono{ font-family:var(--mono); }
+  .hidden{ display:none !important; }
+  main{ max-width:1040px; margin:0 auto; padding:18px var(--pad) 40px; }
+
+  /* ===== Encabezado fijo y compacto ===== */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:rgba(238,242,239,0.96); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--paper-line);
+    padding:8px var(--pad) 6px;
+  }
+  .header-inner{ max-width:1040px; margin:0 auto; }
+  .eyebrow{ font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--ink-soft); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hdr-row{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:1px 0 5px; }
+  .hdr-title{ font-family:var(--serif); font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .score-tag{ font-family:var(--mono); font-size:12px; color:var(--ink-soft); white-space:nowrap; flex:0 0 auto; }
+  .score-tag b{ color:var(--ink); }
+
+  /* Barra de avance: el ancho de cada tramo es proporcional a su valor en la calificación */
+  .steps{ display:flex; gap:3px; align-items:stretch; }
+  .step{
+    flex:1 1 0; min-width:11px; height:26px; padding:9px 0; border:0; background:none; cursor:pointer; position:relative;
+  }
+  .step::before{ content:''; display:block; height:8px; border-radius:5px; background:#D3DAD5; transition:background .2s, height .15s, transform .15s; }
+  .step.b2-ini{ margin-left:7px; }
+  .step.abierto::before{ background:#9AA7B8; }
+  .step.hecho::before{ background:var(--correct); }
+  .step.activo::before{ background:var(--ink); transform:scaleY(1.5); }
+  .step.hecho.activo::before{ background:#1E5B3C; }
+  .step:disabled{ cursor:not-allowed; }
+  .step:focus-visible{ outline:2px solid var(--line-blue); outline-offset:1px; border-radius:6px; }
+  .steps-legend{ display:flex; justify-content:space-between; gap:8px; font-family:var(--mono); font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); margin-top:-2px; }
+
+  /* ===== Páginas ===== */
+  .pagina{ display:none; }
+  .pagina.active{ display:block; animation:fade .3s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .act-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .bloque-badge{ font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:linear-gradient(90deg,var(--area-1),var(--area-2)); padding:3px 10px; border-radius:20px; white-space:nowrap; }
+  .bloque-badge .corto{ display:none; }
+  .valor-pill{
+    font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--ink); background:#fff; border:1.5px solid var(--ink);
+    padding:2px 9px; border-radius:20px; white-space:nowrap;
+  }
+  .valor-pill small{ font-weight:400; color:var(--ink-soft); font-size:10.5px; }
+  .valor-pill.alto{ background:var(--ink); color:#fff; }
+  .valor-pill.alto small{ color:#C9D3E3; }
+  .valor-pill.bajo{ border-color:var(--wire); color:var(--ink-soft); }
+  .valor-pill.perdido{ border-color:var(--incorrect); color:var(--incorrect); background:var(--incorrect-bg); }
+  .valor-pill.ganado{ border-color:var(--correct); color:#1E5B3C; background:var(--correct-bg); }
+  .pagina h2{ font-size:clamp(17px,4.4vw,23px); line-height:1.25; margin-bottom:4px; }
+  .contexto{ color:var(--ink-soft); max-width:78ch; margin:0 0 12px; font-size:14px; }
+  .contexto strong, .contexto b{ color:var(--ink); }
+
+  /* ===== Registro ===== */
+  .registro-wrap{ display:grid; gap:16px; max-width:520px; margin:8px auto 0; }
+  .registro-card{ padding:24px 20px; }
+  .registro-card h1{ font-size:22px; line-height:1.2; margin-bottom:6px; }
+  .registro-card p.sub{ color:var(--ink-soft); font-size:13.5px; margin:0 0 16px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; }
+  .field input, .field select{
+    width:100%; padding:11px 12px; border:1.5px solid var(--edge); border-radius:9px;
+    font-family:var(--sans); font-size:16px; color:var(--ink); background:#fff;
+  }
+  .field select{ appearance:auto; }
+  .field input:focus, .field select:focus{ outline:2px solid var(--line-blue); outline-offset:1px; border-color:var(--line-blue); }
+  .field .err{ font-size:12px; color:var(--incorrect); margin:4px 0 0; display:none; }
+  .field.invalid input, .field.invalid select{ border-color:var(--incorrect); }
+  .field.invalid .err{ display:block; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+    background:var(--ink); color:#fff; border:1.5px solid var(--ink); border-radius:10px;
+    padding:12px 20px; font-family:var(--sans); font-size:15px; font-weight:600; cursor:pointer; transition:background .2s, opacity .2s;
+  }
+  .btn:hover{ background:#243352; }
+  .btn:focus-visible{ outline:2px solid var(--line-blue); outline-offset:2px; }
+  .btn.full{ width:100%; }
+  .btn.ghost-btn{ background:transparent; color:var(--ink-soft); border-color:var(--edge); font-weight:500; }
+  .btn.ghost-btn:hover{ border-color:var(--ink-soft); color:var(--ink); background:transparent; }
+  .btn.verde{ background:var(--correct); border-color:var(--correct); }
+  .btn.verde:hover{ background:#246b49; }
+  .btn.verde.secondary{ background:transparent; color:var(--correct); }
+  .btn.verde.secondary:hover{ background:var(--correct-bg); }
+  .btn.sm{ padding:8px 14px; font-size:13.5px; }
+  .resume-box{ border:1.5px solid var(--chip-edge); background:var(--chip-bg); color:var(--chip-ink); border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:13.5px; }
+  .resume-box .row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  details.info{ padding:4px 16px; }
+  details.info summary{ cursor:pointer; font-weight:600; font-size:14px; padding:10px 0; list-style-position:inside; }
+  details.info ol{ margin:0 0 12px; padding-left:20px; font-size:13.5px; color:var(--ink-soft); }
+  details.info li{ margin-bottom:6px; }
+  details.info li b{ color:var(--ink); }
+
+  /* ===== Tabla de ponderación / resultados ===== */
+  .tabla-wrap{ overflow-x:auto; margin:0 -4px 12px; padding:0 4px; }
+  table.pond{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.pond th, table.pond td{ padding:6px 6px; border-bottom:1px solid var(--paper-line); text-align:right; white-space:nowrap; }
+  table.pond th:first-child, table.pond td:first-child{ text-align:left; white-space:normal; }
+  table.pond th{ font-family:var(--mono); font-size:10px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  table.pond td{ font-family:var(--mono); }
+  table.pond td:first-child{ font-family:var(--sans); }
+  table.pond tr.sub td{ font-weight:700; background:#F4F6F4; }
+  table.pond tr.tot td{ font-weight:700; border-top:1.5px solid var(--ink); border-bottom:0; }
+  table.pond tr.dest td{ background:#FFF3E0; }
+  table.pond td .tag{ font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); display:block; }
+
+  /* ===== Actividades de arrastrar: tablero + banco ===== */
+  .drag-layout{ display:block; }
+  .board{ padding:14px 12px 16px; margin-bottom:12px; }
+  .board-title{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; }
+
+  /* Árbol del mapa */
+  .tree{ display:flex; flex-direction:column; align-items:center; }
+  .root-box{ font-family:var(--serif); font-weight:600; font-size:14px; background:var(--ink); color:#fff; border-radius:10px; padding:7px 18px; text-align:center; }
+  .stem{ width:2px; height:14px; background:var(--wire); }
+  .ramas{ --gap:10px; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:var(--gap); width:100%; position:relative; padding-top:14px; }
+  .ramas::before{
+    content:''; position:absolute; top:0; height:2px; background:var(--wire);
+    left:calc((100% - (var(--n) - 1) * var(--gap)) / (2 * var(--n)));
+    right:calc((100% - (var(--n) - 1) * var(--gap)) / (2 * var(--n)));
+  }
+  .rama{ position:relative; display:flex; flex-direction:column; min-width:0; }
+  .rama::before{ content:''; position:absolute; top:-14px; left:calc(50% - 1px); width:2px; height:14px; background:var(--wire); }
+  .hijos{ display:flex; flex-direction:column; gap:8px; margin:0 0 0 9px; padding:10px 0 0 11px; border-left:2px solid var(--wire); }
+  .hijos .zona{ position:relative; }
+  .hijos .zona::after{ content:''; position:absolute; left:-13px; top:calc(50% - 1px); width:11px; height:2px; background:var(--wire); }
+
+  .zona{
+    border:2px dashed var(--wire); border-radius:12px; background:#FBFCFB;
+    padding:7px 8px; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    text-align:center; cursor:pointer; transition:border-color .15s, background .15s, box-shadow .15s; min-width:0;
+  }
+  .zona:focus-visible{ outline:2px solid var(--line-blue); outline-offset:2px; }
+  .z-label{ font-family:var(--serif); font-weight:600; font-size:13.5px; line-height:1.2; color:var(--ink); overflow-wrap:anywhere; }
+  .z-content{ font-size:11.5px; color:#35513F; line-height:1.3; }
+  .z-content:empty{ display:none; }
+  .zona.rama-z{ background:#F1F4F8; }
+  .zona.ok{ border-style:solid; border-color:var(--correct); background:var(--correct-bg); cursor:default; }
+  .zona.ok .z-label::before{ content:'✓ '; color:var(--correct); }
+  .zona.sobre{ border-color:var(--line-blue); border-style:solid; background:#E3EEFA; box-shadow:0 0 0 3px rgba(43,108,176,.22); }
+  .zona.mal{ border-color:var(--incorrect); border-style:solid; background:var(--incorrect-bg); animation:shake .3s; }
+  .armado .zona:not(.llena){ border-color:var(--line-blue); }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+
+  /* Categorías de clasificación */
+  .bins{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .zona.bin{ align-items:stretch; justify-content:flex-start; text-align:left; padding:8px 9px; min-height:68px; gap:5px; }
+  .bin-head{ display:flex; align-items:center; gap:7px; }
+  .bin-dot{ width:10px; height:10px; border-radius:50%; flex:0 0 auto; }
+  .bin-head .z-label{ flex:1; }
+  .bin-count{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .bin-list{ display:flex; flex-direction:column; gap:4px; }
+  .bin-item{ font-size:11.5px; line-height:1.3; padding:4px 7px; border-radius:7px; background:var(--correct-bg); border:1px solid #BFDccb; color:#1E5B3C; }
+
+  /* Banco de tarjetas */
+  .dock{ padding:10px 12px 12px; }
+  .dock-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .dock-title{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; }
+  .dock-count{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); white-space:nowrap; }
+  .solo-escritorio{ display:none; }
+  .dock-msg{ font-size:12.5px; min-height:19px; margin-bottom:6px; color:var(--ink-soft); }
+  .dock-msg.ok{ color:#1E5B3C; font-weight:600; }
+  .dock-msg.bad{ color:#8E332C; font-weight:600; }
+  .dock-body{ display:flex; align-items:center; gap:8px; }
+  .chips{ flex:1; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .chip{
+    display:block; width:100%; text-align:left; font-family:var(--sans);
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; cursor:grab;
+    background:var(--chip-bg); border:1.5px solid var(--chip-edge); border-radius:11px; padding:10px 12px;
+    font-size:13.5px; color:var(--chip-ink); line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  .chip::before{ content:'⠿'; float:left; margin-right:8px; opacity:.55; font-size:15px; line-height:1.2; }
+  .chip:focus-visible{ outline:2px solid var(--line-blue); outline-offset:2px; }
+  .chip.sel{ border-color:var(--line-blue); background:#E3EEFA; color:var(--ink); box-shadow:0 0 0 3px rgba(43,108,176,.22); }
+  .chip.arrastrando{ opacity:.3; }
+  .chip.rebote{ animation:shake .3s; border-color:var(--incorrect); }
+  .nav-btn{
+    flex:0 0 auto; width:38px; height:46px; border-radius:10px; border:1.5px solid var(--edge); background:#fff; color:var(--ink);
+    font-size:20px; line-height:1; cursor:pointer;
+  }
+  .nav-btn:disabled{ opacity:.35; cursor:default; }
+  .dock-done{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .dock-done p{ margin:0; font-size:13.5px; color:#1E5B3C; font-weight:600; }
+  .dock-done p small{ display:block; font-weight:400; color:var(--ink-soft); font-size:12px; }
+
+  /* Tarjeta fantasma que sigue al dedo */
+  .ghost{
+    position:fixed; z-index:500; left:0; top:0; pointer-events:none; width:min(250px, calc(100vw - 24px));
+    background:var(--chip-bg); border:2px solid var(--chip-edge); border-radius:12px; padding:6px 10px 8px;
+    box-shadow:0 10px 26px rgba(22,35,58,.3); color:var(--chip-ink); font-size:12px; line-height:1.3; will-change:transform;
+  }
+  .ghost .g-dest{ display:block; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; color:var(--ink-soft); }
+  .ghost .g-text{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .ghost.sobre{ border-color:var(--line-blue); background:#E3EEFA; color:var(--ink); }
+  .ghost.sobre .g-dest{ color:var(--line-blue); font-weight:700; }
+
+  /* --- Teléfono: un mapa por pantalla, banco fijo abajo con una tarjeta a la vez --- */
+  @media (max-width:859px){
+    .drag-layout .dock{
+      position:sticky; bottom:0; z-index:30; margin:0 calc(-1 * var(--pad)); border-radius:16px 16px 0 0;
+      box-shadow:0 -6px 18px rgba(22,35,58,.14); border-top:1px solid var(--edge);
+      padding:9px var(--pad) calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .chips .chip{ display:none; }
+    .chips .chip.current{ display:block; }
+    .chips{ min-height:62px; justify-content:center; }
+    /* Mientras se resuelve, el tablero no cambia de tamaño: así nada se mueve bajo el dedo.
+       Al completar la actividad se despliega el texto completo para repasar. */
+    .board:not(.completo) .zona.ok .z-content{ display:block; align-self:stretch; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .board:not(.completo) .bin-list{ display:none; }
+    .contexto{ font-size:13.5px; margin-bottom:10px; }
+    .dock-msg{ font-size:12px; }
+  }
+  @media (max-width:560px){
+    body.en-actividad .eyebrow, body.en-actividad .steps-legend{ display:none; }
+    body.en-actividad main{ padding-top:12px; }
+    .bloque-badge .largo{ display:none; }
+    .bloque-badge .corto{ display:inline; }
+    .chip{ font-size:13px; padding:8px 11px; }
+    .root-box{ padding:5px 16px; font-size:13.5px; }
+    .stem{ height:10px; }
+    .ramas{ padding-top:10px; }
+    .rama::before{ top:-10px; height:10px; }
+    .act-top{ margin-bottom:6px; }
+    .board{ padding:10px 10px 12px; }
+    .zona{ min-height:52px; }
+    .zona.bin{ min-height:56px; }
+    .hijos{ gap:6px; padding-top:8px; }
+    .bins{ gap:8px; }
+    /* mapas sin sub-ramas: casillas apiladas a todo lo ancho */
+    .tree.apila{ align-items:stretch; }
+    .tree.apila .root-box{ align-self:flex-start; }
+    .tree.apila .stem{ display:none; }
+    .tree.apila .ramas{ grid-template-columns:1fr; gap:8px; padding:10px 0 0 13px; margin-left:16px; width:auto; border-left:2px solid var(--wire); }
+    .tree.apila .ramas::before{ display:none; }
+    .tree.apila .rama::before{ top:calc(50% - 1px); left:-13px; width:11px; height:2px; }
+  }
+  /* --- Teléfono acostado: tablero a la izquierda y banco (una tarjeta) a la derecha --- */
+  @media (max-width:859px) and (orientation:landscape) and (max-height:520px){
+    .drag-layout{ display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:12px; align-items:start; }
+    .chip{ font-size:12.5px; padding:8px 10px; }
+    .nav-btn{ width:32px; }
+    .drag-layout .dock{ position:sticky; top:calc(var(--hdr-h) + 8px); bottom:auto; margin:0; border-radius:14px; border-top:0; box-shadow:var(--shadow); padding:10px 12px 12px; }
+    .board{ margin-bottom:0; }
+    .eyebrow, .steps-legend{ display:none; }
+  }
+  /* --- Escritorio: mapa a la izquierda, banco completo a la derecha --- */
+  @media (min-width:860px){
+    :root{ --pad:24px; }
+    main{ padding-top:26px; }
+    .drag-layout{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; }
+    .board{ padding:22px 20px; margin-bottom:0; }
+    .dock{ position:sticky; top:calc(var(--hdr-h) + 14px); max-height:calc(100vh - var(--hdr-h) - 28px); overflow-y:auto; padding:14px 14px 16px; }
+    .nav-btn, .solo-movil{ display:none; }
+    .solo-escritorio{ display:inline; }
+    .zona{ min-height:70px; padding:9px 12px; }
+    .ramas{ --gap:16px; }
+    .bins{ grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+    .zona.bin{ min-height:120px; }
+    .z-content{ font-size:12px; }
+    .hdr-title{ font-size:17px; }
+  }
+
+  /* ===== Material de apoyo (tablas y figura) ===== */
+  .apoyo{ padding:14px 14px 16px; margin-bottom:14px; }
+  .data-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .data-table th, .data-table td{ padding:6px 8px; text-align:right; border-bottom:1px solid var(--paper-line); }
+  .data-table th:first-child, .data-table td:first-child{ text-align:left; }
+  .data-table th{ font-family:var(--mono); font-size:10.5px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  .data-table td{ font-family:var(--mono); }
+  .data-table tr.total td{ font-weight:700; border-top:1.5px solid var(--ink); border-bottom:0; }
+  .bar-cell{ display:flex; align-items:center; gap:8px; }
+  .bar-track{ flex:1; height:10px; background:#EEF2EF; border-radius:5px; overflow:hidden; min-width:40px; }
+  .bar-fill{ height:100%; background:linear-gradient(90deg,var(--area-1),var(--area-2)); border-radius:5px; }
+  .rect-flex{ display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
+  .rect-fig{ flex:1 1 280px; max-width:440px; }
+  .rect-fig svg{ width:100%; height:auto; display:block; background:#FFF9EF; border:1px solid #E7D9BC; border-radius:10px; }
+  .rect-tablas{ flex:1 1 250px; display:grid; grid-template-columns:1fr 1fr; gap:0 14px; max-width:420px; }
+  .rect-tablas .data-table th, .rect-tablas .data-table td{ text-align:center; padding:4px 4px; }
+  .rect-tablas .data-table td:first-child{ font-weight:700; }
+  .fig-nota{ font-size:11.5px; color:var(--ink-soft); margin:8px 0 0; text-align:center; }
+
+  /* ===== Preguntas de opción múltiple ===== */
+  .q-card{ padding:14px 14px 16px; animation:fade .3s ease; }
+  .q-meta{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .q-num{ font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); }
+  .q-prompt{ margin:0 0 12px; font-size:15px; }
+  .q-options{ display:flex; flex-direction:column; gap:8px; }
+  .bubble-option{
+    display:flex; align-items:flex-start; gap:10px; width:100%;
+    background:#fff; border:1.5px solid var(--edge); border-radius:10px;
+    padding:10px 12px; text-align:left; cursor:pointer; font-family:var(--sans); font-size:14.5px; color:var(--ink);
+    transition:border-color .15s, background .15s;
+  }
+  .bubble-option:hover:not(:disabled){ border-color:var(--line-blue); }
+  .bubble-option:focus-visible{ outline:2px solid var(--line-blue); outline-offset:2px; }
+  .bubble{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%; margin-top:-2px;
+    border:1.5px solid var(--ink-soft); display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:12px; font-weight:600; color:var(--ink-soft);
+  }
+  .bubble-option.is-correct{ border-color:var(--correct); background:var(--correct-bg); color:var(--ink); opacity:1 !important; }
+  .bubble-option.is-correct .bubble{ background:var(--correct); border-color:var(--correct); color:#fff; }
+  .bubble-option.is-wrong{ border-color:var(--incorrect); background:var(--incorrect-bg); }
+  .bubble-option.is-wrong .bubble{ background:var(--incorrect); border-color:var(--incorrect); color:#fff; }
+  .bubble-option.is-wrong.nuevo{ animation:shake .3s; }
+  .bubble-option:disabled{ cursor:default; }
+  .q-options.resuelta .bubble-option:not(.is-correct){ opacity:.5; }
+  .hint-btn{ margin-top:10px; background:none; border:none; color:var(--line-blue); font-size:13.5px; cursor:pointer; padding:4px 0; font-family:var(--sans); }
+  .hint-btn:disabled{ color:var(--ink-soft); cursor:default; }
+  .hint-text{ font-size:13.5px; color:var(--ink-soft); margin:6px 0 0; }
+  .q-feedback{ margin-top:12px; padding:10px 12px; border-radius:8px; font-size:14px; }
+  .feedback-correct{ background:var(--correct-bg); color:#1E5B3C; }
+  .feedback-incorrect{ background:var(--incorrect-bg); color:#8E332C; }
+  .q-next{ margin-top:14px; display:flex; justify-content:flex-end; }
+  .repaso{ padding:14px 14px 6px; }
+  .repaso h3{ font-size:16px; }
+  .repaso ol{ margin:8px 0 10px; padding-left:20px; font-size:13.5px; }
+  .repaso li{ margin-bottom:10px; }
+  .repaso li .resp{ display:block; color:#1E5B3C; }
+  .repaso li .nota{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .repaso li .nota.err{ color:var(--incorrect); }
+
+  /* ===== Resultados ===== */
+  .cierre-card{ padding:20px 16px 22px; text-align:center; }
+  .final-score{ font-family:var(--serif); font-size:56px; line-height:1; margin:10px 0 0; }
+  .final-score small{ font-size:22px; color:var(--ink-soft); }
+  .final-pct{ font-family:var(--mono); font-size:12.5px; color:var(--ink-soft); margin:6px 0 14px; }
+  .summary-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0; text-align:left; }
+  .summary-tile{ background:#F4F6F4; border-radius:10px; padding:10px 12px; }
+  .summary-tile b{ display:block; font-family:var(--serif); font-size:19px; }
+  .summary-tile span{ font-size:11px; color:var(--ink-soft); }
+  .section-label{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em; margin:18px 0 6px; text-align:left; }
+  .send-block{ margin:16px 0 14px; padding:16px 14px; background:#F4F6F4; border-radius:12px; }
+  .send-help{ font-size:13px; color:var(--ink-soft); max-width:58ch; margin:12px auto 0; }
+  .send-status{ font-size:13px; margin:10px auto 0; max-width:58ch; min-height:1em; overflow-wrap:anywhere; }
+  .send-status.ok{ color:#1E5B3C; } .send-status.warn{ color:#8E332C; }
+  .acciones{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .aviso{ margin:14px auto 0; font-size:13px; background:var(--chip-bg); border:1px dashed var(--chip-edge); color:var(--chip-ink); padding:8px 12px; border-radius:8px; max-width:62ch; text-align:left; }
+
+  /* ===== Modo profesor ===== */
+  .prof{ padding:16px 16px 18px; border:2px solid var(--ink); }
+  .prof h3{ font-size:17px; }
+  .prof p, .prof li{ font-size:13px; color:var(--ink-soft); }
+  .prof .estado{ font-family:var(--mono); font-size:12px; padding:8px 10px; border-radius:8px; background:#F4F6F4; color:var(--ink); overflow-wrap:anywhere; }
+  .prof .estado.ok{ background:var(--correct-bg); color:#1E5B3C; }
+  .prof .estado.warn{ background:var(--incorrect-bg); color:#8E332C; }
+  .prof textarea{ width:100%; min-height:90px; font-family:var(--mono); font-size:12px; padding:8px; border:1.5px solid var(--edge); border-radius:8px; }
+  .prof .row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+
+  footer{ text-align:center; color:var(--ink-soft); font-size:12px; margin:30px auto 0; padding:0 var(--pad) 28px; max-width:1040px; }
+  footer a{ color:inherit; }
+
+
+  /* ===== index2: componentes nuevos ===== */
+  .steps-legend span{ text-align:center; white-space:nowrap; overflow:hidden; }
+  .fig{ margin:4px 0 12px; }
+  .fig svg{ width:100%; height:auto; display:block; background:#fff; border:1px solid var(--edge); border-radius:10px; }
+  .fig-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+  .fig-cap{ font-size:11.5px; color:var(--ink-soft); margin:5px 2px 0; }
+  div.q-prompt{ margin:0 0 12px; font-size:15px; }
+  .hb-tabla{ max-width:260px; margin:0 auto; }
+  .hb-tabla td, .hb-tabla th{ padding:2px 6px !important; }
+  .q-prompt table.mini{ border-collapse:collapse; font-size:12.5px; margin:8px 0; }
+  .q-prompt table.mini th, .q-prompt table.mini td{ border:1px solid var(--edge); padding:3px 7px; text-align:right; }
+  .q-prompt table.mini th:first-child, .q-prompt table.mini td:first-child{ text-align:left; }
+  .mini-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  @media (max-width:420px){ table.ft{ font-size:12px; } table.ft th{ font-size:9.5px; } .q-prompt table.mini{ font-size:11.5px; } .q-prompt table.mini th, .q-prompt table.mini td{ padding:2px 4px; } }
+  .datos-grid{ display:grid; grid-template-columns:repeat(10,1fr); gap:2px; font-family:var(--mono); font-size:12.5px; text-align:center; }
+  .datos-grid span{ background:#F4F6F4; border-radius:4px; padding:4px 0; }
+  @media (max-width:420px){ .datos-grid{ grid-template-columns:repeat(5,1fr); font-size:13px; } }
+  .formula{ font-family:var(--mono); font-size:12.5px; background:#F4F6F4; border-radius:8px; padding:8px 10px; margin:8px 0 0; line-height:1.6; }
+  /* tabla para completar */
+  table.ft{ border-collapse:collapse; width:100%; font-size:12.5px; }
+  table.ft th, table.ft td{ border-bottom:1px solid var(--paper-line); padding:4px 2px; text-align:center; white-space:nowrap; }
+  table.ft th{ font-family:var(--mono); font-size:10px; color:var(--ink-soft); font-weight:600; letter-spacing:.02em; line-height:1.25; }
+  table.ft td{ font-family:var(--mono); }
+  table.ft tr.total td{ font-weight:700; border-top:1.5px solid var(--ink); }
+  .cell-in{ width:100%; min-width:44px; max-width:64px; font-family:var(--mono); font-size:14px; text-align:center; padding:6px 2px; border:1.5px solid var(--line-blue); border-radius:7px; background:#F3F8FD; color:var(--ink); }
+  .cell-in:focus{ outline:2px solid var(--line-blue); outline-offset:1px; }
+  .cell-in.mal{ border-color:var(--incorrect); background:var(--incorrect-bg); animation:shake .3s; }
+  .cell-in.bien{ border-color:var(--correct); background:var(--correct-bg); color:#1E5B3C; font-weight:700; }
+  .cell-in.revelada{ border-color:#B7791F; background:#FFF6E0; color:#7B4E0B; font-weight:700; }
+  .acts-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .acts-row .msg{ font-size:13px; color:var(--ink-soft); flex:1; min-width:180px; }
+  .acts-row .msg.ok{ color:#1E5B3C; font-weight:600; } .acts-row .msg.bad{ color:#8E332C; font-weight:600; }
+  .leyenda-celdas{ font-size:11.5px; color:var(--ink-soft); margin:8px 0 0; }
+  .leyenda-celdas i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 3px 0 8px; vertical-align:-1px; }
+  /* respuesta numérica */
+  .num-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .num-in{ width:140px; font-family:var(--mono); font-size:18px; padding:9px 10px; border:1.5px solid var(--line-blue); border-radius:9px; background:#F3F8FD; }
+  .num-in.mal{ border-color:var(--incorrect); background:var(--incorrect-bg); animation:shake .3s; }
+  .num-in.bien{ border-color:var(--correct); background:var(--correct-bg); }
+  .num-in.revelada{ border-color:#B7791F; background:#FFF6E0; }
+  .unidad{ font-family:var(--mono); color:var(--ink-soft); }
+  .feedback-reveal{ background:#FFF6E0; color:#7B4E0B; }
+  /* ordenar */
+  .slots{ display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+  .slot{ display:flex; gap:8px; align-items:center; border:2px dashed var(--wire); border-radius:10px; padding:7px 9px; min-height:44px; font-size:13.5px; background:#FBFCFB; cursor:pointer; text-align:left; font-family:var(--sans); color:var(--ink); width:100%; }
+  .slot b{ font-family:var(--mono); color:var(--ink-soft); flex:0 0 22px; }
+  .slot.lleno{ border-style:solid; border-color:var(--line-blue); background:#F3F8FD; }
+  .slot.bien{ border-color:var(--correct); background:var(--correct-bg); cursor:default; }
+  .slot.revelada{ border-color:#B7791F; background:#FFF6E0; cursor:default; }
+  .pool{ display:flex; flex-direction:column; gap:6px; }
+  .pool .chip{ touch-action:manipulation; cursor:pointer; }
+  .pool .chip::before{ content:'+'; }
+  /* histograma interactivo */
+  .hb svg{ touch-action:none; cursor:ns-resize; }
+  .hb-ctrl{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; margin-top:10px; }
+  .hb-row{ display:flex; align-items:center; justify-content:space-between; gap:4px; border:1.5px solid var(--edge); border-radius:9px; padding:4px 6px; font-family:var(--mono); font-size:12px; }
+  .hb-row.bien{ border-color:var(--correct); background:var(--correct-bg); }
+  .hb-row.mal{ border-color:var(--incorrect); background:var(--incorrect-bg); }
+  .hb-row.revelada{ border-color:#B7791F; background:#FFF6E0; }
+  .hb-row button{ width:34px; height:34px; border-radius:8px; border:1.5px solid var(--edge); background:#fff; font-size:18px; cursor:pointer; color:var(--ink); }
+  .hb-row button:disabled{ opacity:.35; cursor:default; }
+  .hb-row output{ min-width:22px; text-align:center; font-weight:700; font-size:14px; }
+
+  @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+  /* ===== Segunda evaluación: componentes nuevos ===== */
+  #sinJS{ background:#FDEDEA; color:#8E332C; border-bottom:2px solid #C1443D; padding:14px 16px; font-family:var(--sans); font-size:15px; line-height:1.45; text-align:center; }
+  #sinJS b{ display:block; font-size:16px; margin-bottom:4px; }
+  .pw{ display:flex; gap:6px; align-items:stretch; }
+  .pw input{ flex:1 1 auto; min-width:0; }
+  .ojo{ flex:0 0 auto; width:48px; border:1.5px solid var(--edge); border-radius:9px; background:#fff; font-size:19px; cursor:pointer; }
+  .ojo:focus-visible{ outline:2px solid var(--line-blue); outline-offset:1px; }
+  .reg-msg{ font-size:13px; margin:0 0 12px; padding:8px 10px; border-radius:8px; background:var(--incorrect-bg); color:#8E332C; }
+  .op-text{ flex:1 1 auto; min-width:0; }
+  .op-text svg{ display:block; width:100%; max-width:300px; height:auto; background:#fff; border:1px solid var(--edge); border-radius:8px; }
+  .q-prompt .m, .op-text .m, .q-feedback .m{ font-family:Georgia,'Times New Roman',serif; font-style:italic; }
+  .fr{ display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; font-size:.9em; line-height:1.15; margin:0 2px; }
+  .fr > span:first-child{ border-bottom:1px solid currentColor; padding:0 2px; }
+  .datos{ font-family:var(--mono); font-size:13.5px; background:#F4F6F4; border-radius:8px; padding:8px 10px; margin:8px 0 10px; line-height:1.6; word-spacing:2px; }
+  .tw{ overflow-x:auto; margin:8px 0 10px; }
+  table.dt{ border-collapse:collapse; font-size:13px; font-family:var(--mono); }
+  table.dt th, table.dt td{ border:1px solid var(--edge); padding:3px 8px; text-align:center; white-space:nowrap; }
+  table.dt th{ background:#F4F6F4; font-weight:600; }
+  table.dt.azar td{ letter-spacing:.06em; }
+  .q-prompt svg.graf{ display:block; width:100%; height:auto; margin:8px auto 10px; background:#fff; border:1px solid var(--edge); border-radius:10px; }
+  .datos-grid.seis{ grid-template-columns:repeat(6,1fr); max-width:360px; }
+  .datos-grid.seis span{ font-size:15px; padding:6px 0; }
+  .nw{ white-space:nowrap; }
+  /* notación matemática */
+  .lim{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 4px 0 0; font-family:Georgia,'Times New Roman',serif; }
+  .lim small{ font-size:.68em; font-style:italic; white-space:nowrap; }
+  .expr{ font-family:Georgia,'Times New Roman',serif; font-size:19px; margin:10px 0 12px; padding:12px 10px; background:#F7F9FC; border:1px solid var(--edge); border-radius:10px; overflow-x:auto; text-align:center; line-height:1.3; }
+  .expr .fr{ font-size:1em; margin:0 3px; }
+  .expr .fr > span{ padding:2px 4px; white-space:nowrap; }
+  .radx{ white-space:nowrap; }
+  .radx .ind{ font-size:.62em; vertical-align:.9em; margin-right:-.35em; }
+  .rad{ border-top:1.4px solid currentColor; padding:0 2px 0 1px; margin-left:1px; }
+  .trozos{ display:inline-flex; align-items:center; vertical-align:middle; }
+  .trozos .llave{ font-size:2.6em; line-height:1; font-weight:300; margin-right:4px; }
+  .trozos .casos{ display:flex; flex-direction:column; text-align:left; gap:4px; font-size:.95em; }
+  table.ruffini{ border-collapse:collapse; font-family:var(--mono); font-size:16px; margin:4px auto; }
+  table.ruffini td{ padding:4px 12px; text-align:center; min-width:36px; }
+  table.ruffini td.c{ border-right:2px solid var(--ink); font-weight:700; }
+  table.ruffini tr.res td{ border-top:2px solid var(--ink); font-weight:700; }
+  table.ruffini tr td:first-child{ border-right:2px solid var(--ink); }
+  .chip .fr, .bin-item .fr{ font-size:.92em; }
+  .chip .lim small, .bin-item .lim small{ font-size:.66em; }
+  .op-text .lim{ margin-right:2px; }
+  .q-prompt p{ margin:0 0 8px; }
+  .registro-wrap > *{ min-width:0; }
+  #verOut, #intTabla{ overflow-x:auto; max-width:100%; }
+  #verOut td{ white-space:normal; }
+  .prof .estado:empty{ display:none; }
+  .mini-in{ padding:9px 10px; border:1.5px solid var(--edge); border-radius:9px; font-family:var(--sans); font-size:15px; min-width:0; flex:1 1 140px; background:#fff; }
+  .extra-box{ border:1.5px dashed var(--chip-edge); background:var(--chip-bg); border-radius:10px; padding:10px 12px; margin:0 0 14px; font-size:13.5px; }
+  .extra-box .row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .link-docente{ display:block; margin:14px auto 0; background:none; border:none; color:var(--ink-soft); font-family:var(--sans); font-size:12.5px; text-decoration:underline; cursor:pointer; }
+  .docente-extra .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  #vigia{ position:fixed; inset:0; z-index:9999; background:rgba(22,35,58,.94); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #vigia.hidden{ display:none; }
+  #vigia .vigia-card{ background:#fff; border-radius:14px; max-width:440px; width:100%; padding:20px 18px; box-shadow:0 10px 40px rgba(0,0,0,.35); text-align:left; }
+  #vigia h3{ margin:0 0 8px; font-size:19px; }
+  #vigia p{ font-size:14.5px; margin:0 0 10px; color:var(--ink); }
+  #toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:9998; background:var(--ink); color:#fff; padding:10px 14px; border-radius:10px; font-size:14px; max-width:92vw; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  #toast.hidden{ display:none; }
+  .restart-off{ opacity:.55; cursor:not-allowed !important; }
+  @media (max-width:420px){ table.dt{ font-size:11.5px; } table.dt th, table.dt td{ padding:2px 4px; } .datos{ font-size:12.5px; } }
+</style>
+</head>
+<body>
+<div id="sinJS"><b>⚠ Esta página no se está ejecutando</b>Estás viendo el archivo en un visor que no ejecuta JavaScript. Abre el <b style="display:inline;font-size:inherit">enlace web</b> que te dio tu profesor en Chrome, Edge o Safari (no lo abras como archivo descargado).</div>
+<noscript><p style="padding:20px;font-family:sans-serif">Esta actividad requiere JavaScript activado en el navegador.</p></noscript>
+
+<header id="hdr">
+  <div class="header-inner">
+    <div class="eyebrow" id="eyebrow">CCH Oriente · Cálculo Diferencial e Integral I · Unidad 1</div>
+    <div class="hdr-row">
+      <div class="hdr-title" id="hdrTitle">Evaluación · Noción de límite</div>
+      <div class="score-tag" id="scoreTag"></div>
+    </div>
+    <nav class="steps" id="steps" aria-label="Avance de la evaluación"></nav>
+    <div class="steps-legend" id="stepsLegend" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== REGISTRO ===================== -->
+  <section class="pagina active" id="p-registro">
+    <div class="registro-wrap">
+      <div class="card registro-card">
+        <h1>Evaluación: noción de límite</h1>
+        <p class="sub">Cálculo Diferencial e Integral I, Unidad 1: lectura de gráficas y elección de la técnica (Bloque 1), indeterminación 0/0 (Bloque 2), límites infinitos y al infinito (Bloque 3) y continuidad de funciones a trozos (Bloque 4). Ten a la mano <b>lápiz y papel</b>. Al terminar enviarás tu resultado a tu profesor.</p>
+        <p class="reg-msg hidden" id="regMsg" aria-live="polite"></p>
+        <div class="extra-box hidden" id="extraBox"><b>¿Tu profesor te autorizó otro intento?</b> Escribe el código que te dio:
+          <div class="row"><input type="text" id="inExtra" class="mini-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="Código de 6 caracteres"><button type="button" class="btn sm" id="extraBtn">Usar código</button></div>
+          <p class="err" id="extraMsg" style="display:block;color:var(--incorrect);margin:6px 0 0"></p></div>
+        <div id="resumeBox" class="resume-box hidden"></div>
+        <div class="field" id="f-nombre">
+          <label for="inNombre">Nombre completo</label>
+          <input type="text" id="inNombre" placeholder="Ej. López Hernández Ana" autocomplete="name" maxlength="80">
+          <p class="err">Escribe tu nombre completo (nombre y apellidos).</p>
+        </div>
+        <div class="field" id="f-cuenta">
+          <label for="inCuenta">Número de cuenta</label>
+          <input type="text" id="inCuenta" placeholder="Ej. 324123456" inputmode="numeric" autocomplete="off" maxlength="9">
+          <p class="err">Tu número de cuenta debe tener exactamente 9 dígitos, sin guiones ni espacios.</p>
+        </div>
+        <div class="field" id="f-grupo">
+          <label for="inGrupo">Grupo CCH</label>
+          <select id="inGrupo"><option value="">Elige tu grupo…</option></select>
+          <p class="err">Elige tu grupo.</p>
+        </div>
+        <div class="field hidden" id="f-clave">
+          <label for="inClave">Clave de acceso (te la da tu profesor)</label>
+          <div class="pw"><input type="password" id="inClave" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><button type="button" class="ojo" id="ojoBtn" aria-label="Mostrar la clave" aria-pressed="false">👁</button></div>
+          <p class="err">La clave no es correcta. Pídela a tu profesor.</p>
+        </div>
+        <button class="btn full" id="startBtn" type="button">Comenzar actividad →</button>
+        <button type="button" class="link-docente" id="docenteLink">Acceso docente</button>
+      </div>
+
+      <details class="card info" id="infoBox" open>
+        <summary>¿Cómo funciona y cuánto vale cada parte?</summary>
+        <ol>
+          <li>Son <b>8 reactivos en orden</b>, en cuatro bloques: 1 (noción de límite), 2 (indeterminación 0/0), 3 (límites infinitos y al infinito) y 4 (continuidad). Calcula alrededor de 60 minutos.</li>
+          <li><b>Mapas y clasificaciones:</b> mantén presionada una tarjeta del banco inferior y arrástrala a su casilla. También puedes <b>tocar la tarjeta y luego tocar la casilla</b>.</li>
+          <li><b>Preguntas:</b> elige una opción y lee la retroalimentación. Debes llegar a la respuesta correcta para avanzar. Los datos de los casos <b>cambian en cada intento</b>.</li>
+          <li><b>Cálculos:</b> escribe el número y presiona <b>Comprobar</b> o <b>Revisar</b>. Puedes escribir enteros, decimales o fracciones, por ejemplo <b>-3/4</b>. Después de dos intentos fallidos se muestra el valor correcto para que puedas seguir.</li>
+          <li><b>Clasificar:</b> arrastra cada límite a la técnica que conviene, o tócalo y toca su casilla.</li>
+          <li><b>Solo suma puntos lo que aciertas al primer intento.</b> El valor de cada reactivo aparece siempre en pantalla.</li>
+          <li>Tu avance se guarda en este dispositivo: si se cierra la página, puedes continuar donde te quedaste. Tienes <b>2 intentos</b> por número de cuenta.</li>
+          <li><b>No salgas de la pantalla del examen.</b> La evaluación se abre en pantalla completa. Si cambias de pestaña, de aplicación o de ventana, recibes una advertencia; después de 2 advertencias, cada salida descuenta <b>0.5 pts</b>. Cerrar o recargar la página también cuenta como salida.</li>
+        </ol>
+        <div class="tabla-wrap" id="tablaPesos"></div>
+      </details>
+      <div id="profBox"></div>
+    </div>
+  </section>
+
+  <!-- Las actividades se generan aquí con JavaScript -->
+  <div id="acts"></div>
+
+  <!-- ===================== RESULTADOS ===================== -->
+  <section class="pagina" id="p-cierre">
+    <div class="act-top"><span class="bloque-badge">Resultados</span></div>
+    <h2>✅ Reporte final</h2>
+    <div class="card cierre-card">
+      <p id="cierreNombre" style="margin:0;color:var(--ink-soft);font-size:13.5px;"></p>
+      <div class="final-score" id="finalScore">0.0 <small>/ 10</small></div>
+      <p class="final-pct" id="finalPct"></p>
+      <div id="sendBlock" class="send-block hidden">
+        <div class="acciones">
+          <a class="btn" id="sendBtn" href="#" target="_blank" rel="noopener">📤 Enviar mi resultado a mi profesor</a>
+          <button class="btn ghost-btn" id="copyBtn" type="button">Copiar mi resultado</button>
+        </div>
+        <p class="send-help">Se abrirá un formulario de Microsoft Forms con tus datos y calificación ya escritos. Si te pide iniciar sesión, usa tu <b>cuenta institucional</b>. Revisa tus datos, <b>presiona «Enviar»</b> y espera el mensaje de confirmación.</p>
+        <p class="send-status" id="sendStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="section-label">Por bloque</div>
+      <div class="summary-grid" id="sumBloques"></div>
+
+      <div class="section-label">Por actividad (aciertos al primer intento y puntos)</div>
+      <div class="tabla-wrap" id="tablaResultados"></div>
+
+      <div class="acciones">
+        <button class="btn verde" id="downloadBtn" type="button">⬇ Descargar Reporte de Resultados en Excel (CSV)</button>
+        <button class="btn ghost-btn" id="restartBtn" type="button">Reiniciar actividad</button>
+      </div>
+      <p class="aviso" id="csvNote">Al descargar se guarda el archivo <b>resultado_TUCUENTA.csv</b> (búscalo en Descargas). Envíalo a tu profesor por el medio que te indique. No lo modifiques: incluye un código de verificación.</p>
+    </div>
+  </section>
+</main>
+<div id="vigia" class="hidden" role="alertdialog" aria-modal="true" aria-live="assertive"><div class="vigia-card"><div class="vigia-txt"></div><button type="button" class="btn full" id="vigiaBtn">Volver a la evaluación</button></div></div>
+<div id="toast" class="hidden" role="status"></div>
+
+<footer>Material auxiliar para Cálculo Diferencial e Integral I · CCH Oriente, UNAM · página autocontenida (HTML + CSS + JavaScript nativo; funciona sin internet, salvo el envío a Forms) · <a href="https://github.com/impmare2027/evaluacion_limites" target="_blank" rel="noopener">Código en GitHub</a></footer>
+
+<script>
+'use strict';
+(function(){ var b = document.getElementById('sinJS'); if (b) b.parentNode.removeChild(b); })();
+/* ============================================================
+   BANCO DE REACTIVOS CON DATOS ALEATORIOS — Noción de límite
+   Cada generador crea un reactivo nuevo (expresión, opciones y
+   retroalimentación) a partir de una semilla; la semilla se guarda en el
+   intento, así que «Continuar donde me quedé» reconstruye las mismas preguntas.
+   Las expresiones son distintas de los ejemplos resueltos de los apuntes.
+============================================================ */
+const BANCO = (() => {
+  /* ---------- azar con semilla ---------- */
+  function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  let RNG = Math.random;
+  const rnd = () => RNG();
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  function shuffle(arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const riNo = (a, b, no) => { let v; do { v = ri(a, b); } while (no.includes(v)); return v; };
+
+  /* ---------- fracciones exactas ---------- */
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a, b] = [b, a % b]; } return a || 1; };
+  function Q(n, d){ d = d === undefined ? 1 : d; if (d < 0){ n = -n; d = -d; } const g = gcd(n, d); return { n:n / g, d:d / g }; }
+  const qval = q => q.n / q.d;
+  const MENOS = '−';
+  const num = v => (v < 0 ? MENOS : '') + Math.abs(v);
+  const qtxt = q => (q.n < 0 ? '-' : '') + Math.abs(q.n) + (q.d !== 1 ? '/' + q.d : '');
+  const qhtml = q => q.d === 1 ? num(q.n) : (q.n < 0 ? MENOS : '') + fr(Math.abs(q.n), q.d);
+
+  /* ---------- notación ---------- */
+  const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  const LIM = (a, lado) => `<span class="lim"><span>lím</span><small>x→${a}${lado || ''}</small></span>`;
+  const rad = (t, ind) => `<span class="radx">${ind ? `<sup class="ind">${ind}</sup>` : ''}√<span class="rad">${t}</span></span>`;
+  const xp = n => n === 0 ? '' : n === 1 ? '<i>x</i>' : `<i>x</i><sup>${n}</sup>`;
+  /* polinomio con coeficientes de mayor a menor grado */
+  function poly(c){
+    const g = c.length - 1; let s = '';
+    c.forEach((k, i) => {
+      const p = g - i; if (k === 0) return;
+      const abs = Math.abs(k), coef = (abs === 1 && p > 0) ? '' : String(abs);
+      s += s ? (k < 0 ? ` ${MENOS} ` : ' + ') : (k < 0 ? MENOS : '');
+      s += coef + xp(p);
+    });
+    return s || '0';
+  }
+  const evalP = (c, x) => c.reduce((s, k) => s * x + k, 0);
+  const mulP = (a, b) => { const r = Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => { r[i + j] += x * y; })); return r; };
+  const xa = a => [1, -a];        // (x − a)
+  const binom = (k, b) => `${k === 1 ? '' : k}<i>x</i>${b ? (b < 0 ? ` ${MENOS} ${-b}` : ` + ${b}`) : ''}`;
+  const expr = h => `<div class="expr">${h}</div>`;
+  const norm = t => String(t).replace(/\s+/g, ' ').trim().toLowerCase();
+  function strip(h){
+    return String(h).replace(/<sup class="ind">(\d)<\/sup>/g, '$1').replace(/<sup>(\d+)<\/sup>/g, '^$1').replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1)/($2)')
+      .replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/ /g, ' ').replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')').trim();
+  }
+
+  /* ---------- opciones con retroalimentación ---------- */
+  const FB_GEN = 'Este resultado no sale del procedimiento correcto; revisa la factorización y la sustitución paso a paso.';
+  function opt(x){ if (typeof x === 'string') return { html:x, txt:strip(x), fb:FB_GEN }; return { html:x.html, txt:x.txt || strip(x.html), fb:x.fb || FB_GEN }; }
+  function distintos(correct, cands, n){
+    n = n || 4; const c = opt(correct), seen = new Set([norm(c.txt)]), out = [];
+    for (const x of cands){ if (x == null) continue; const o = opt(x), k = norm(o.txt); if (!k || seen.has(k)) continue; seen.add(k); out.push(o); if (out.length === n) break; }
+    return out;
+  }
+  /* opciones numéricas (fracciones) a partir de candidatos [Q|texto, fb] */
+  function qOpts(correct, cands){
+    const C = { html:qhtml(correct), txt:qtxt(correct) };
+    const lista = cands.filter(c => c && c[0] != null && (typeof c[0] === 'string' || (isFinite(c[0].n) && c[0].d))).map(([v, fb]) => typeof v === 'string' ? { html:v, txt:v, fb } : { html:qhtml(v), txt:qtxt(v), fb });
+    let out = distintos(C, lista);
+    for (let k = 1; out.length < 4 && k < 12; k++){
+      out = distintos(C, lista.concat([Q(correct.n + k * correct.d, correct.d), Q(correct.n - k * correct.d, correct.d)].map(q => ({ html:qhtml(q), txt:qtxt(q), fb:FB_GEN }))));
+    }
+    return { correct:C, distract:out };
+  }
+  function item(o){
+    const ops = [Object.assign(opt(o.correct), { fb:'Correcto. ' + o.exp, correcta:true })].concat(o.distract.map(d => Object.assign(opt(d), { correcta:false })));
+    return { stem:o.stem, opciones:ops, exp:o.exp, pista:o.pista };
+  }
+  const NOEX = 'No existe';
+  const FB_00 = 'Al sustituir sale 0/0, que es una indeterminación: no significa que el límite no exista. Hay que transformar la expresión.';
+
+  /* ---------- registro ---------- */
+  const GEN = {};
+  function reg(id, titulo, gen){
+    GEN[id] = { titulo, gen:() => {
+      for (let t = 0; t < 60; t++){ const it = gen(); const tx = it.opciones.map(o => norm(o.txt)); if (it.opciones.length === 5 && new Set(tx).size === 5) return it; }
+      throw new Error('Reactivo ' + id + ' sin 5 opciones distintas');
+    } };
+  }
+
+  /* ===================== R1 · LECTURA DE GRÁFICA ===================== */
+  function svgGraf(o){
+    const W = 340, H = 250, m = { l:30, r:14, t:12, b:28 }, X0 = o.a - 3.5, X1 = o.a + 3.5, Y0 = -1.5, Y1 = 7.5;
+    const X = x => m.l + (x - X0) / (X1 - X0) * (W - m.l - m.r), Y = y => m.t + (Y1 - y) / (Y1 - Y0) * (H - m.t - m.b);
+    let s = `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica de f" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">`;
+    for (let x = Math.ceil(X0); x <= X1; x++) s += `<line x1="${X(x)}" x2="${X(x)}" y1="${Y(Y1)}" y2="${Y(Y0)}" stroke="#E3E8E4"/>`;
+    for (let y = Math.ceil(Y0); y <= Y1; y++) s += `<line x1="${X(X0)}" x2="${X(X1)}" y1="${Y(y)}" y2="${Y(y)}" stroke="#E3E8E4"/>`;
+    s += `<line x1="${X(X0)}" x2="${X(X1)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#4A5A75" stroke-width="1.3"/>`;
+    if (X0 < 0) s += `<line x1="${X(0)}" x2="${X(0)}" y1="${Y(Y1)}" y2="${Y(Y0)}" stroke="#4A5A75" stroke-width="1.3"/>`;
+    for (let x = Math.ceil(X0); x <= X1; x++) if (x !== 0) s += `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#4A5A75">${num(x)}</text>`;
+    const xl = X0 < 0 ? X(0) - 6 : X(X0) + 12;
+    for (let y = 1; y <= 7; y++) s += `<text x="${xl}" y="${Y(y) + 4}" font-size="11" text-anchor="end" fill="#4A5A75">${y}</text>`;
+    s += `<line x1="${X(o.a)}" x2="${X(o.a)}" y1="${Y(Y1)}" y2="${Y(Y0)}" stroke="#C1443D" stroke-dasharray="4 4" stroke-width="1"/>`;
+    /* tramo recto que pasa por (a, y0) con pendiente sl, recortado al recuadro */
+    const tramo = (y0, sl, xa, xb) => {
+      const lo = Y0 + 0.15, hi = Y1 - 0.15; let p = xa, q = xb;
+      if (sl){ const xl = o.a + (lo - y0) / sl, xh = o.a + (hi - y0) / sl; p = Math.max(p, Math.min(xl, xh)); q = Math.min(q, Math.max(xl, xh)); }
+      return `<line x1="${X(p)}" y1="${Y(y0 + sl * (p - o.a))}" x2="${X(q)}" y2="${Y(y0 + sl * (q - o.a))}" stroke="#2B6CB0" stroke-width="2.6" stroke-linecap="round"/>`;
+    };
+    s += tramo(o.L1, o.s1, X0 + 0.2, o.a) + tramo(o.L2, o.s2, o.a, X1 - 0.2);
+    const circ = (y, lleno) => `<circle cx="${X(o.a)}" cy="${Y(y)}" r="5.2" fill="${lleno ? '#2B6CB0' : '#fff'}" stroke="#2B6CB0" stroke-width="2.2"/>`;
+    o.puntos.forEach(p => { s += circ(p[0], p[1]); });
+    return s + '</svg>';
+  }
+  reg('L1-GRAF', 'Límites laterales, f(a) y existencia del límite en una gráfica', () => {
+    const tipo = pick(['hueco', 'salto', 'continua', 'sinvalor', 'salto', 'hueco']);
+    const a = ri(1, 4), s1 = pick([-1, -0.5, 0.5, 1]); let s2 = pick([-1, -0.5, 0.5, 1]); if (s2 === s1) s2 = -s1;
+    let L1 = ri(2, 5), L2 = L1, fa = L1, puntos;
+    if (tipo === 'salto'){ L2 = riNo(1, 5, [L1]); fa = L2; puntos = [[L1, false], [L2, true]]; }
+    else if (tipo === 'hueco'){ fa = riNo(1, 6, [L1]); puntos = [[L1, false], [fa, true]]; }
+    else if (tipo === 'sinvalor'){ fa = null; puntos = [[L1, false]]; }
+    else puntos = [[L1, true]];
+    const FA = v => v === null ? `<i>f</i>(${a}) no está definida` : `<i>f</i>(${a}) = ${num(v)}`;
+    const EX = (l1, l2) => l1 === l2 ? `el límite existe y vale ${num(l1)}` : 'el límite no existe';
+    const S = (l1, l2, f, ex) => `${LIM(a, '⁻')} <i>f</i>(<i>x</i>) = ${num(l1)}; ${LIM(a, '⁺')} <i>f</i>(<i>x</i>) = ${num(l2)}; ${FA(f)}; ${ex}.`;
+    const C = S(L1, L2, fa, EX(L1, L2));
+    const cand = [];
+    if (L1 !== L2){
+      cand.push({ html:S(L2, L1, fa, EX(L1, L2)), fb:'Intercambiaste los lados: por la izquierda se lee la altura a la que llega el tramo que viene desde la izquierda.' });
+      cand.push({ html:S(L1, L2, fa, `el límite existe y vale ${num(L2)}`), fb:'Los límites laterales son distintos: hay un salto, así que el límite no existe aunque f(a) esté definida.' });
+      cand.push({ html:S(L1, L2, L1, EX(L1, L2)), fb:'El círculo vacío no pertenece a la gráfica: f(a) es la altura del círculo relleno.' });
+      cand.push({ html:S(L1, L2, fa, `el límite existe y vale ${num(L1)}`), fb:'Para que el límite exista deben coincidir los dos laterales; aquí son distintos.' });
+      cand.push({ html:S(L2, L2, fa, EX(L2, L2)), fb:'Por la izquierda la curva no llega a la altura del punto relleno: llega al círculo vacío.' });
+    } else if (tipo === 'hueco'){
+      cand.push({ html:S(L1, L1, fa, `el límite existe y vale ${num(fa)}`), fb:'El límite no depende del punto suelto: se lee hacia dónde se acercan las alturas de la curva, no el valor en a.' });
+      cand.push({ html:S(L1, L1, L1, EX(L1, L1)), fb:'El círculo vacío no pertenece a la gráfica: f(a) es la altura del punto relleno que está separado.' });
+      cand.push({ html:S(L1, L1, fa, 'el límite no existe'), fb:'Los dos laterales son iguales, así que el límite existe aunque f(a) sea distinto de él.' });
+      cand.push({ html:S(fa, fa, fa, EX(fa, fa)), fb:'Leíste el punto suelto como si fuera la curva; la curva se acerca a la altura del círculo vacío.' });
+      cand.push({ html:S(L1, L1, null, EX(L1, L1)), fb:'Sí hay un punto relleno sobre x = a: f(a) está definida.' });
+    } else if (tipo === 'sinvalor'){
+      cand.push({ html:S(L1, L1, null, 'el límite no existe'), fb:'Al límite no le importa lo que pasa exactamente en a: aunque f(a) no esté definida, los laterales coinciden.' });
+      cand.push({ html:S(L1, L1, L1, EX(L1, L1)), fb:'El círculo vacío indica que ese punto no pertenece a la gráfica: f(a) no está definida.' });
+      cand.push({ html:S(L1, L1, 0, EX(L1, L1)), fb:'No hay ningún punto relleno sobre x = a: f(a) no está definida (no vale 0).' });
+      cand.push({ html:S(L1, L1, null, `el límite existe y vale ${num(0)}`), fb:'El límite es la altura a la que se acercan los dos tramos, no 0.' });
+      cand.push({ html:S(L1 + 1, L1, null, 'el límite no existe'), fb:'Lee con cuidado la altura del hueco: los dos tramos llegan al mismo punto.' });
+    } else {
+      cand.push({ html:S(L1, L1, L1, 'el límite no existe'), fb:'Una esquina (cambio de inclinación) no impide que el límite exista: los dos laterales coinciden.' });
+      cand.push({ html:S(L1, L1, null, EX(L1, L1)), fb:'El punto sobre x = a está relleno: f(a) está definida.' });
+      cand.push({ html:S(L1, L1, L1 + 1, EX(L1, L1)), fb:'El punto relleno está a la misma altura que los tramos: f(a) es igual al límite.' });
+      cand.push({ html:S(L1 - 1, L1 + 1, L1, 'el límite no existe'), fb:'Los dos tramos llegan al mismo punto: no hay salto.' });
+      cand.push({ html:S(L1, L1, L1, `el límite existe y vale ${num(a)}`), fb:'El límite es una altura (valor de y), no el valor de x al que se tiende.' });
+    }
+    const exp = { hueco:`Los dos tramos se acercan a ${num(L1)} (círculo vacío), así que el límite existe y vale ${num(L1)}; el punto relleno indica que f(${a}) = ${num(fa)}. El valor de la función no decide el límite.`,
+      salto:`Por la izquierda la curva se acerca a ${num(L1)} y por la derecha a ${num(L2)}: hay un salto y el límite no existe. El punto relleno indica f(${a}) = ${num(L2)}.`,
+      sinvalor:`Los dos tramos se acercan a ${num(L1)}, así que el límite existe y vale ${num(L1)}, aunque f(${a}) no esté definida (sólo hay un círculo vacío).`,
+      continua:`Los dos tramos llegan al punto relleno (${a}, ${num(L1)}): los laterales valen ${num(L1)}, el límite existe y es igual a f(${a}).` }[tipo];
+    return item({ stem:`<p>Observa la gráfica de <i>f</i> cerca de <i>x</i> = ${a} (línea punteada). Un círculo vacío no pertenece a la gráfica; uno relleno, sí.</p>${svgGraf({ a, L1, L2, s1, s2, puntos })}<p>¿Cuál afirmación es correcta?</p>`,
+      correct:C, distract:distintos(C, cand), pista:'Lee por separado hacia qué altura se acerca la curva por cada lado; después busca el punto relleno sobre x = a.', exp });
+  });
+
+  /* ===================== R3 · FACTORIZACIÓN (0/0) ===================== */
+  reg('L3-FACT', 'Indeterminación 0/0 resuelta por factorización', () => {
+    const v = pick(['trinomios', 'opuestos', 'cubos', 'comun']);
+    if (v === 'trinomios'){
+      const a = riNo(-4, 4, [0]), b = riNo(-5, 5, [a, -a]), c = riNo(-5, 5, [a, b, -a]);
+      const N = mulP(xa(a), xa(b)), D = mulP(xa(a), xa(c)), R = Q(a - b, a - c);
+      const o = qOpts(R, [[Q(a + b, a + c), 'Tomaste los signos de los factores al revés: si x = a anula el trinomio, el factor es (x − a).'],
+        [Q(-(a - b), a - c), 'Revisa el signo al sustituir en los factores que quedan.'], [Q(a - c, a - b), 'Invertiste la fracción: el factor que queda arriba es el del numerador.'],
+        [Q(b, c), 'No se cancelan términos sueltos: primero se factoriza y sólo se cancelan factores completos.'], [NOEX, FB_00], [Q(0), '0/0 no vale 0: es una indeterminación.'], [Q(1), '0/0 no vale 1: es una indeterminación.']]);
+      return item({ stem:`<p>Calcula el límite:</p>${expr(`${LIM(num(a))} ${fr(poly(N), poly(D))}`)}`, correct:o.correct, distract:o.distract,
+        pista:`Al sustituir x = ${num(a)} sale 0/0, así que (x ${a < 0 ? '+ ' + (-a) : MENOS + ' ' + a}) es factor del numerador y del denominador.`,
+        exp:`Al sustituir sale 0/0. ${fr(poly(N), poly(D))} = ${fr(`(${binom(1, -a)})(${binom(1, -b)})`, `(${binom(1, -a)})(${binom(1, -c)})`)} → ${fr(binom(1, -b), binom(1, -c))} → ${fr(num(a - b), num(a - c))} = ${qhtml(R)}.` });
+    }
+    if (v === 'opuestos'){
+      const a = ri(2, 7), m = pick([1, 2, 3]), R = Q(-m, 2 * a);
+      const N = m === 1 ? `${a} ${MENOS} <i>x</i>` : `${m * a} ${MENOS} ${m}<i>x</i>`;
+      const o = qOpts(R, [[Q(m, 2 * a), 'Olvidaste el signo: a − x = −(x − a); al cancelar queda un −1.'], [Q(-m, a), 'El factor que queda abajo es (x + a), que en x = a vale 2a.'],
+        [Q(-2 * a, m), 'Invertiste la fracción.'], [NOEX, FB_00], [Q(0), '0/0 no vale 0: es una indeterminación.'], [Q(-m, a * a), 'Factoriza x² − a² = (x − a)(x + a) antes de sustituir.']]);
+      return item({ stem:`<p>Calcula el límite:</p>${expr(`${LIM(a)} ${fr(N, poly([1, 0, -a * a]))}`)}`, correct:o.correct, distract:o.distract,
+        pista:'Factoriza el denominador como diferencia de cuadrados y observa que el numerador es el opuesto de (x − a).',
+        exp:`${m === 1 ? `${a} − x = −(x − ${a})` : `${m * a} − ${m}x = −${m}(x − ${a})`} y x² − ${a * a} = (x − ${a})(x + ${a}). Queda ${fr(MENOS + m, `<i>x</i> + ${a}`)} → ${fr(MENOS + m, 2 * a)} = ${qhtml(R)}.` });
+    }
+    if (v === 'cubos'){
+      const a = ri(2, 5), neg = rnd() < 0.5;   // neg: (x³ + a³)/(x² − a²) con x → −a
+      const R = neg ? Q(-3 * a, 2) : Q(3 * a, 2), t = neg ? -a : a;
+      const N = poly([1, 0, 0, neg ? a ** 3 : -(a ** 3)]), D = poly([1, 0, -a * a]);
+      const o = qOpts(R, [[neg ? Q(3 * a, 2) : Q(-3 * a, 2), 'Revisa el signo del factor que queda en el denominador al sustituir.'], [neg ? Q(-a) : Q(a), 'En la suma o diferencia de cubos el segundo factor tiene tres términos: x² ∓ ax + a².'],
+        [Q(3 * a * a), 'Falta dividir entre el factor que queda en el denominador (x ± a).'], [NOEX, FB_00], [Q(0), '0/0 no vale 0: es una indeterminación.'], [Q(2, 3 * a), 'Invertiste la fracción.']]);
+      return item({ stem:`<p>Calcula el límite:</p>${expr(`${LIM(num(t))} ${fr(N, D)}`)}`, correct:o.correct, distract:o.distract,
+        pista:neg ? 'Usa la suma de cubos a³ + b³ = (a + b)(a² − ab + b²) y la diferencia de cuadrados.' : 'Usa la diferencia de cubos a³ − b³ = (a − b)(a² + ab + b²) y la diferencia de cuadrados.',
+        exp:neg ? `x³ + ${a ** 3} = (x + ${a})(x² − ${a}x + ${a * a}) y x² − ${a * a} = (x + ${a})(x − ${a}). Queda ${fr(`x² − ${a}x + ${a * a}`, `x − ${a}`)} → ${fr(3 * a * a, MENOS + 2 * a)} = ${qhtml(R)}.`
+          : `x³ − ${a ** 3} = (x − ${a})(x² + ${a}x + ${a * a}) y x² − ${a * a} = (x − ${a})(x + ${a}). Queda ${fr(`x² + ${a}x + ${a * a}`, `x + ${a}`)} → ${fr(3 * a * a, 2 * a)} = ${qhtml(R)}.` });
+    }
+    const a = riNo(-4, 5, [0]), c = riNo(-5, 5, [a, 0, -a]), R = Q(a, a - c);
+    const N = [1, -a, 0], D = mulP(xa(a), xa(c));
+    const o = qOpts(R, [[Q(1, a - c), 'Olvidaste el factor común x: x² − ax = x(x − a), y ese x vale a al sustituir.'], [Q(a, a + c), 'Revisa el signo del factor que queda en el denominador.'],
+      [Q(-a, a - c), 'Revisa los signos al sustituir.'], [NOEX, FB_00], [Q(0), '0/0 no vale 0: es una indeterminación.'], [Q(a - c, a), 'Invertiste la fracción.']]);
+    return item({ stem:`<p>Calcula el límite:</p>${expr(`${LIM(num(a))} ${fr(poly(N), poly(D))}`)}`, correct:o.correct, distract:o.distract,
+      pista:'Busca primero el factor común en el numerador; el denominador es un trinomio.',
+      exp:`${poly(N)} = x(${binom(1, -a)}) y ${poly(D)} = (${binom(1, -a)})(${binom(1, -c)}). Queda ${fr('<i>x</i>', binom(1, -c))} → ${fr(num(a), num(a - c))} = ${qhtml(R)}.` });
+  });
+
+  /* ===================== R5 · RACIONALIZACIÓN (0/0) ===================== */
+  reg('L5-RAC', 'Indeterminación 0/0 resuelta por racionalización', () => {
+    let a, k, c, b;
+    do { a = ri(1, 7); k = pick([1, 1, 2, 3]); c = ri(2, 5); b = c * c - k * a; } while (b === 0 || Math.abs(b) > 30);
+    const raiz = rad(binom(k, b)), rt = `√(${strip(binom(k, b))})`, arriba = rnd() < 0.6;
+    if (arriba){
+      const R = Q(k, 2 * c);
+      const o = qOpts(R, [[Q(k, c), 'Al sustituir en el conjugado √(…) + ' + c + ' obtienes ' + c + ' + ' + c + ' = ' + 2 * c + ', no ' + c + '.'], [Q(1, 2 * c), 'Al desarrollar (kx + b) − ' + c * c + ' queda k(x − a): no olvides el factor k.'],
+        [Q(2 * c, k), 'Invertiste la fracción: el conjugado queda en el denominador.'], [NOEX, FB_00], [Q(0), '0/0 no vale 0: es una indeterminación.'], [Q(k, c * c), 'Multiplica por el conjugado; no basta elevar al cuadrado.']]);
+      return item({ stem:`<p>Calcula el límite:</p>${expr(`${LIM(a)} ${fr(`${raiz} ${MENOS} ${c}`, binom(1, -a))}`)}`, correct:o.correct, distract:o.distract,
+        pista:`Multiplica numerador y denominador por el conjugado ${rt} + ${c} y deja indicado el producto del denominador.`,
+        exp:`(${rt} − ${c})(${rt} + ${c}) = ${strip(binom(k, b))} − ${c * c} = ${k === 1 ? '' : k}(x − ${a}). Se cancela (x − ${a}) y queda ${fr(k, `${raiz} + ${c}`)} → ${fr(k, `${c} + ${c}`)} = ${qhtml(R)}.` });
+    }
+    const R = Q(2 * c, k);
+    const o = qOpts(R, [[Q(c, k), 'Al sustituir en el conjugado obtienes ' + c + ' + ' + c + ' = ' + 2 * c + ', no ' + c + '.'], [Q(2 * c), 'Al desarrollar (kx + b) − ' + c * c + ' queda k(x − a): ese factor k queda dividiendo.'],
+      [Q(k, 2 * c), 'Invertiste la fracción: el conjugado queda en el numerador.'], [NOEX, FB_00], [Q(0), '0/0 no vale 0: es una indeterminación.'], [Q(c * c, k), 'Multiplica por el conjugado; no basta elevar al cuadrado.']]);
+    return item({ stem:`<p>Calcula el límite:</p>${expr(`${LIM(a)} ${fr(binom(1, -a), `${raiz} ${MENOS} ${c}`)}`)}`, correct:o.correct, distract:o.distract,
+      pista:`Multiplica numerador y denominador por el conjugado ${rt} + ${c} y deja indicado el producto del numerador.`,
+      exp:`(${rt} − ${c})(${rt} + ${c}) = ${k === 1 ? '' : k}(x − ${a}). Se cancela (x − ${a}) y queda ${fr(`${raiz} + ${c}`, k)} → ${fr(2 * c, k)} = ${qhtml(R)}.` });
+  });
+
+  /* ===================== R6 · LÍMITES INFINITOS k/0 ===================== */
+  reg('L6-INF', 'Límites laterales de la forma k/0 (análisis de signos)', () => {
+    const v = pick(['simple', 'opuesto', 'cuadrado', 'dos']), a = riNo(-4, 5, [0]);
+    let html, N, sL, sR, por;
+    if (v === 'simple'){ const m = riNo(-6, 6, [-a, 0]); N = a + m; html = fr(binom(1, m), binom(1, -a)); sL = -1; sR = 1; por = `${strip(binom(1, -a))} es negativo por la izquierda y positivo por la derecha`; }
+    else if (v === 'opuesto'){ N = riNo(-9, 9, [0]); html = fr(num(N), `${num(a)} ${MENOS} <i>x</i>`); sL = 1; sR = -1; por = `${num(a)} − x es positivo por la izquierda y negativo por la derecha`; }
+    else if (v === 'cuadrado'){ N = riNo(-9, 9, [0]); html = fr(num(N), `(${binom(1, -a)})<sup>2</sup>`); sL = 1; sR = 1; por = `(${strip(binom(1, -a))})² es positivo por los dos lados`; }
+    else { const b = riNo(-5, 6, [a]), m = riNo(-6, 6, [-a, 0]); N = a + m; html = fr(binom(1, m), `(${binom(1, -a)})(${binom(1, -b)})`); const sb = Math.sign(a - b); sL = -sb; sR = sb; por = `cerca de ${num(a)}, el factor ${strip(binom(1, -b))} vale ${num(a - b)} (${a - b > 0 ? 'positivo' : 'negativo'}) y ${strip(binom(1, -a))} cambia de signo`; }
+    const sg = Math.sign(N), L = sg * sL, R = sg * sR, inf = s => s > 0 ? '+∞' : MENOS + '∞';
+    const T = (l, r) => `${LIM(num(a), '⁻')} <i>f</i>(<i>x</i>) = ${inf(l)} y ${LIM(num(a), '⁺')} <i>f</i>(<i>x</i>) = ${inf(r)}; el límite no existe.`;
+    const C = T(L, R);
+    const cand = [[-L, R], [L, -R], [-L, -R], [R, L]].filter(p => !(p[0] === L && p[1] === R)).map(p => ({ html:T(p[0], p[1]),
+      fb:(p[0] === R && p[1] === L && L !== R) ? 'Intercambiaste los lados: por la izquierda se toman valores menores que a (por ejemplo a − 0.1).' : 'Revisa el signo del numerador y del denominador en cada lado: toma x = a − 0.1 y x = a + 0.1.' }));
+    cand.push({ html:`Los dos laterales valen 0; el límite existe y vale 0.`, fb:'k/0 con k ≠ 0 no vale 0: el denominador se hace muy pequeño y la fracción crece sin cota.' });
+    cand.push({ html:`Los dos laterales valen ${num(N)}; el límite existe y vale ${num(N)}.`, fb:'El numerador se acerca a ' + num(N) + ', pero el denominador se acerca a 0: la fracción crece sin cota.' });
+    return item({ stem:`<p>Para la función</p>${expr(`<i>f</i>(<i>x</i>) = ${html}`)}<p>¿cuáles son los límites laterales cuando <i>x</i> → ${num(a)}?</p>`,
+      correct:C, distract:distintos(C, cand),
+      pista:'Al sustituir sale k/0. Analiza el signo del numerador y del denominador con un valor un poco menor y otro un poco mayor que a.',
+      exp:`Al sustituir, el numerador vale ${num(N)} y el denominador 0: forma k/0. El numerador es ${N > 0 ? 'positivo' : 'negativo'}; ${por}. Por eso el límite por la izquierda es ${inf(L)} y por la derecha ${inf(R)}: hay una asíntota vertical en x = ${num(a)} y el límite no existe.` });
+  });
+
+  /* ===================== R7 · LÍMITES AL INFINITO ∞/∞ ===================== */
+  reg('L7-ALINF', 'Límite al infinito de un cociente de polinomios', () => {
+    const caso = pick(['igual', 'igual', 'menor', 'mayor']);
+    const gP = caso === 'igual' ? ri(2, 4) : caso === 'menor' ? ri(1, 3) : ri(3, 4);
+    const gQ = caso === 'igual' ? gP : caso === 'menor' ? gP + ri(1, 2) : gP - ri(1, 2);
+    const coefs = g => { const c = Array.from({ length:g + 1 }, () => ri(-9, 9)); c[0] = riNo(-9, 9, [0]); c[g] = riNo(-9, 9, [0]); return c; };
+    const P = coefs(gP), D = coefs(gQ);
+    const lead = Q(P[0], D[0]), cte = Q(P[gP], D[gQ]);
+    const NOC = 'No existe (crece sin cota)';
+    let C, cands, exp;
+    if (caso === 'igual'){
+      C = lead; cands = [[cte, 'Ese es el cociente de los términos independientes; cuando x → ∞ dominan las mayores potencias.'], [Q(0), 'Los grados son iguales: el límite es el cociente de los coeficientes principales, no 0.'],
+        [Q(1), '∞/∞ no vale 1: es una indeterminación.'], [NOC, 'Con grados iguales el límite sí existe.'], [Q(D[0], P[0]), 'Invertiste el cociente de los coeficientes principales.']];
+      exp = `Se divide entre x<sup>${gQ}</sup>: todos los términos de la forma k/xⁿ tienden a 0 y quedan los coeficientes principales, ${fr(num(P[0]), num(D[0]))} = ${qhtml(lead)}.`;
+    } else if (caso === 'menor'){
+      C = Q(0); cands = [[lead, 'El cociente de los coeficientes principales sólo es el límite cuando los grados son iguales.'], [cte, 'Ese es el cociente de los términos independientes; cuando x → ∞ dominan las mayores potencias.'],
+        [Q(1), '∞/∞ no vale 1: es una indeterminación.'], [NOC, 'El denominador crece más rápido que el numerador: la fracción se acerca a 0.'], [Q(D[0], P[0]), 'Con grado menor arriba el límite es 0.']];
+      exp = `Se divide entre x<sup>${gQ}</sup>: el numerador tiende a 0 y el denominador a ${num(D[0])}. Como el grado del numerador es menor, el límite es 0.`;
+    } else {
+      C = NOC; cands = [[lead, 'El cociente de los coeficientes principales sólo es el límite cuando los grados son iguales.'], [Q(0), 'El grado del numerador es mayor: la fracción crece sin cota, no se acerca a 0.'],
+        [cte, 'Ese es el cociente de los términos independientes; cuando x → ∞ dominan las mayores potencias.'], [Q(1), '∞/∞ no vale 1: es una indeterminación.'], [Q(D[0], P[0]), 'Con grado mayor arriba el límite no existe como número.']];
+      exp = `Se divide entre x<sup>${gQ}</sup>: el denominador tiende a ${num(D[0])}, pero en el numerador queda un término que crece sin cota. Como el grado del numerador es mayor, el límite no existe como número.`;
+    }
+    const o = typeof C === 'string' ? { correct:{ html:C, txt:C }, distract:distintos({ html:C, txt:C }, cands.map(([v, fb]) => typeof v === 'string' ? { html:v, txt:v, fb } : { html:qhtml(v), txt:qtxt(v), fb })) } : qOpts(C, cands);
+    return item({ stem:`<p>Calcula el límite:</p>${expr(`${LIM('∞')} ${fr(poly(P), poly(D))}`)}`, correct:o.correct, distract:o.distract,
+      pista:'Compara los grados del numerador y del denominador; divide entre la mayor potencia del denominador.', exp });
+  });
+
+  /* ---------- interfaz pública ---------- */
+  function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+  function generar(ids, semilla, actId){
+    RNG = mulberry32((semilla ^ hashStr(actId)) >>> 0);
+    try {
+      return ids.map(id => {
+        const g = GEN[id], it = g.gen();
+        return { gen:id, texto:it.stem, pista:it.pista, resumen:g.titulo,
+          opciones:it.opciones.map(o => ({ texto:o.html, txt:o.txt, correcta:!!o.correcta, feedback:o.fb })) };
+      });
+    } finally { RNG = Math.random; }
+  }
+  return { generar, GEN, fr, LIM, rad, poly, num, _t:{ Q, qtxt, evalP, mulP } };
+})();
+
+/* ============================================================
+   CONFIGURACIÓN DEL PROFESOR
+   ------------------------------------------------------------
+   1) FORMS_PREFILL_URL: pega entre las comillas el "vínculo rellenado
+      previamente" de tu formulario de Microsoft Forms, en el que escribiste
+      los marcadores TOK_NOMBRE, TOK_CUENTA, TOK_GRUPO, TOK_FECHA, TOK_CALIF,
+      TOK_RESUMEN y TOK_DETALLE (uno por pregunta). Si lo dejas vacío, el
+      examen solo ofrece la descarga del CSV.
+   2) VALORES: puntos de cada reactivo (las claves son los "id" de ACTS).
+      Con los valores de abajo el total es exactamente 10. Si los cambias,
+      la calificación se reescala sola a 0-10.
+   3) GRUPOS: lista del selector de grupo.
+   4) CLAVES: el archivo es público, por eso NO se escribe la clave sino su
+      código. Para cambiar una clave abre la página con ?profesor=1, entra con
+      la clave docente y usa «6. Cambiar una clave»; pega aquí el código.
+      CLAVE_ACCESO_COD = '' deja el registro sin clave.
+   5) MAX_INTENTOS: intentos por número de cuenta en cada dispositivo (el
+      profesor puede dar intentos extra o borrarlos desde el panel docente).
+   6) AVISOS_SALIDA y PENALIZACION_SALIDA: salidas de la pantalla que solo
+      generan advertencia y puntos que se descuentan por cada salida posterior.
+   Para revisar la configuración abre la página con  ?profesor=1  al final.
+============================================================ */
+const FORMS_PREFILL_URL = '';
+
+const VALORES = {
+  a1: 1.00, a2: 1.00,             // Bloque 1 · Noción de límite           (2.00)
+  b1: 1.25, b2: 1.50, b3: 1.25,   // Bloque 2 · Indeterminación 0/0        (4.00)
+  c1: 1.25, c2: 1.25,             // Bloque 3 · Límites infinitos y al ∞   (2.50)
+  d1: 1.50                        // Bloque 4 · Trozos y continuidad       (1.50)
+};
+
+const GRUPOS = [];
+for (let g = 501; g <= 520; g++) GRUPOS.push(String(g));
+for (let g = 701; g <= 720; g++) GRUPOS.push(String(g));
+const CLAVE_ACCESO_COD = '3048D2C21B6044CD';    // código de la clave que escriben los alumnos ('' = sin clave)
+const CLAVE_DOCENTE_COD = '0F5535CCF645CB3A';   // código de la clave del profesor (panel docente)
+const MAX_INTENTOS = 2;           // intentos por número de cuenta en cada dispositivo
+const AVISOS_SALIDA = 2;          // salidas de la pantalla que solo generan advertencia
+const PENALIZACION_SALIDA = 0.5;  // puntos que se descuentan por cada salida posterior
+
+const EXAMEN = 'lim-v1';   // prefijo de la columna Detalle (distingue este examen de otros)
+const BLOQUES = {
+  '1': { nombre:'Bloque 1 · Noción de límite', corto:'1 · Noción', tema:'Lectura de gráficas y elección de la técnica' },
+  '2': { nombre:'Bloque 2 · Indeterminación 0/0', corto:'2 · Caso 0/0', tema:'Factorización, división sintética y racionalización' },
+  '3': { nombre:'Bloque 3 · Límites infinitos y al infinito', corto:'3 · Infinito', tema:'Formas k/0 y ∞/∞' },
+  '4': { nombre:'Bloque 4 · Continuidad', corto:'4 · Continuidad', tema:'Funciones a trozos y continuidad' }
+};
+
+/* Utilidades que usa el motor (se conservan aunque este examen no tenga histogramas) */
+const sum = f => f.reduce((s, x) => s + x, 0);
+const clase = (e, i) => `[${e[i]}, ${e[i + 1]})`;
+
+/* Notación matemática (la misma del banco) */
+const { fr, LIM, rad, poly } = BANCO;
+const XX = '<i>x</i>';
+const trozos = (filas) => `<span class="trozos"><span class="llave">{</span><span class="casos">${filas.map(f => `<span>${f[0]},&nbsp; si ${f[1]}</span>`).join('')}</span></span>`;
+
+/* Semilla de cada intento y reactivos generados a partir de ella */
+const semilla = () => (Math.floor(Math.random() * 2147483646) + 1);
+const escTxt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function materializar(sem){
+  ACTS.forEach(a => {
+    if (!a.gen) return;
+    a.items = BANCO.generar(a.gen, sem, a.id);
+    a.items.forEach(q => {
+      q.opciones.forEach(o => { if (!o.correcta) o.feedback = escTxt(o.feedback); });
+      q.correcta = q.opciones.findIndex(o => o.correcta);
+    });
+  });
+}
+
+/* ============================================================
+   CONTENIDO — 8 reactivos en orden estricto
+   Tipos: casos (opción múltiple) · clasif (arrastrar) · pasos (cálculo guiado)
+   Los reactivos con «gen» toman sus datos del banco aleatorio.
+============================================================ */
+const ACTS = [
+  /* ===================== BLOQUE 1 · NOCIÓN DE LÍMITE ===================== */
+  { id:'a1', bloque:'1', tipo:'casos', icono:'📈', corto:'Gráfica', titulo:'Reactivo 1 · Leer límites en una gráfica',
+    contexto:'Un solo reactivo con gráfica nueva en cada intento. Observa los círculos vacíos y rellenos.',
+    gen:['L1-GRAF'] },
+  { id:'a2', bloque:'1', tipo:'clasif', icono:'🧭', corto:'Técnica', titulo:'Reactivo 2 · ¿Qué técnica conviene?',
+    contexto:'Primero sustituye mentalmente. Después lleva cada <b>límite</b> a la técnica que conviene usar para calcularlo. No tienes que resolverlos.',
+    banco:'Límites',
+    categorias:[
+      { key:'sus', label:'Sustitución directa', color:'#2F855A' },
+      { key:'fac', label:'Factorización', color:'#2B6CB0' },
+      { key:'ruf', label:'División sintética', color:'#7C5CBF' },
+      { key:'rac', label:'Racionalización', color:'#C17A1F' },
+      { key:'cv', label:'Cambio de variable', color:'#B83280' },
+      { key:'pot', label:'Dividir entre la mayor potencia', color:'#C1443D' } ],
+    items:[
+      { texto:`${LIM(2)} ${fr(poly([1, 0, -3, 1]), `${XX} + 2`)}`, cat:'sus' },
+      { texto:`${LIM(4)} ${fr(poly([1, -3, -4]), poly([1, 0, -16]))}`, cat:'fac' },
+      { texto:`${LIM(1)} ${fr(poly([1, 2, -5, 2]), `${XX} − 1`)}`, cat:'ruf' },
+      { texto:`${LIM(5)} ${fr(`${rad(`${XX} + 4`)} − 3`, `${XX} − 5`)}`, cat:'rac' },
+      { texto:`${LIM(16)} ${fr(`${rad(XX, 4)} − 2`, `${rad(XX)} − 4`)}`, cat:'cv' },
+      { texto:`${LIM('∞')} ${fr(poly([2, 0, -1, 0]), poly([5, 4, 0, 0]))}`, cat:'pot' }
+    ]},
+
+  /* ===================== BLOQUE 2 · INDETERMINACIÓN 0/0 ===================== */
+  { id:'b1', bloque:'2', tipo:'casos', icono:'🧩', corto:'Factorización', titulo:'Reactivo 3 · Factorización',
+    contexto:'Expresión nueva en cada intento. Sustituye primero; si aparece 0/0, factoriza y cancela el factor común. Da el resultado como fracción reducida.',
+    gen:['L3-FACT'] },
+  { id:'b2', bloque:'2', tipo:'pasos', icono:'🧮', corto:'Ruffini', titulo:'Reactivo 4 · División sintética paso a paso',
+    contexto:`Calcula ${LIM(2)} ${fr(poly([1, -4, 1, 6]), poly([1, 0, -4]))} respondiendo un paso a la vez. Puedes escribir enteros, decimales o fracciones (por ejemplo <b>-3/4</b>). Si fallas un paso, el siguiente parte del valor correcto.`,
+    apoyo:'ruffini',
+    items:[
+      { tipo:'opc', texto:'Sustituye <i>x</i> = 2. ¿Qué forma aparece?', pista:'Calcula 2³ − 4(2²) + 2 + 6 y 2² − 4.',
+        opciones:[
+          { texto:'0/0: es una indeterminación y hay que transformar la expresión.', correcta:true, feedback:'Correcto: el numerador vale 8 − 16 + 2 + 6 = 0 y el denominador 4 − 4 = 0. Por el teorema del factor, (x − 2) es factor de los dos.' },
+          { texto:'6/0: el límite no existe.', feedback:'Al sustituir también hay que evaluar los términos con x: 8 − 16 + 2 + 6 = 0.' },
+          { texto:'0: el límite vale 0.', feedback:'El denominador también vale 0: la forma 0/0 no es el número 0.' },
+          { texto:'1: el límite vale 1, porque 0/0 = 1.', feedback:'0/0 no vale 1: es una indeterminación.' },
+          { texto:'0/4: el límite vale 0.', feedback:'Revisa el denominador: 2² − 4 = 0, no 4.' }
+        ]},
+      { tipo:'num', ans:-2, tol:0, unidad:'', texto:'Divide el numerador entre <i>x</i> − 2 con Ruffini (coeficientes 1, −4, 1, 6 y <i>c</i> = 2). ¿Cuál es el <b>segundo</b> número del renglón de resultados?', pista:'Baja el 1; multiplícalo por 2 y súmalo a −4.', explica:'1 · 2 = 2; −4 + 2 = −2.' },
+      { tipo:'num', ans:-3, tol:0, unidad:'', texto:'¿Cuál es el <b>tercer</b> número del renglón de resultados?', pista:'Multiplica −2 por 2 y súmalo a 1.', explica:'−2 · 2 = −4; 1 + (−4) = −3.' },
+      { tipo:'num', ans:0, tol:0, unidad:'', texto:'¿Cuál es el <b>residuo</b> (el último número)?', pista:'Multiplica −3 por 2 y súmalo a 6.', explica:'−3 · 2 = −6; 6 + (−6) = 0. El residuo es 0: x³ − 4x² + x + 6 = (x − 2)(x² − 2x − 3).' },
+      { tipo:'num', ans:-0.75, tol:0.001, unidad:'', texto:'Factoriza el denominador (diferencia de cuadrados), cancela (<i>x</i> − 2) y calcula el <b>valor del límite</b>.', pista:'x² − 4 = (x − 2)(x + 2). Sustituye x = 2 en (x² − 2x − 3)/(x + 2).', explica:'(x² − 2x − 3)/(x + 2) → (4 − 4 − 3)/(2 + 2) = −3/4 = −0.75.' }
+    ]},
+  { id:'b3', bloque:'2', tipo:'casos', icono:'√', corto:'Racionalización', titulo:'Reactivo 5 · Racionalización',
+    contexto:'Expresión nueva en cada intento. Multiplica por el conjugado de la parte que tiene la raíz y deja indicado el otro producto.',
+    gen:['L5-RAC'] },
+
+  /* ===================== BLOQUE 3 · LÍMITES INFINITOS Y AL INFINITO ===================== */
+  { id:'c1', bloque:'3', tipo:'casos', icono:'↕️', corto:'k/0', titulo:'Reactivo 6 · Límites infinitos (forma k/0)',
+    contexto:'Función nueva en cada intento. Decide el signo de cada límite lateral analizando los signos del numerador y del denominador.',
+    gen:['L6-INF'] },
+  { id:'c2', bloque:'3', tipo:'casos', icono:'∞', corto:'∞/∞', titulo:'Reactivo 7 · Límite al infinito',
+    contexto:'Cociente nuevo en cada intento. Compara los grados y divide entre la mayor potencia del denominador.',
+    gen:['L7-ALINF'] },
+
+  /* ===================== BLOQUE 4 · CONTINUIDAD ===================== */
+  { id:'d1', bloque:'4', tipo:'pasos', icono:'🔗', corto:'Continuidad', titulo:'Reactivo 8 · Función a trozos y continuidad',
+    contexto:'Analiza la función del recuadro en <i>x</i> = 2. Cada límite lateral se calcula con la regla de su tramo. Responde un paso a la vez.',
+    apoyo:'trozos',
+    items:[
+      { tipo:'num', ans:4, tol:0, unidad:'', texto:`Calcula ${LIM(2, '⁻')} <i>f</i>(<i>x</i>).`, pista:'Para x < 2 se usa la regla 3x − 2.', explica:'Por la izquierda: 3(2) − 2 = 4.' },
+      { tipo:'num', ans:3, tol:0, unidad:'', texto:`Calcula ${LIM(2, '⁺')} <i>f</i>(<i>x</i>).`, pista:'Para x > 2 se usa la regla x² − 1.', explica:'Por la derecha: 2² − 1 = 3.' },
+      { tipo:'num', ans:3, tol:0, unidad:'', texto:'¿Cuánto vale <i>f</i>(2)?', pista:'Fíjate qué tramo tiene el signo «igual».', explica:'El signo ≥ está en el segundo tramo: f(2) = 2² − 1 = 3.' },
+      { tipo:'opc', texto:'¿Qué concluyes sobre la continuidad de <i>f</i> en <i>x</i> = 2?', pista:'Compara primero los dos límites laterales.',
+        opciones:[
+          { texto:'Es discontinua: discontinuidad de salto, porque los límites laterales son distintos y el límite no existe.', correcta:true, feedback:'Correcto: 4 ≠ 3, así que falla la condición (ii). El salto mide |4 − 3| = 1 y no se puede remover.' },
+          { texto:'Es continua, porque f(2) existe.', feedback:'Que f(2) exista es solo la condición (i); también deben existir el límite y ser igual a f(2).' },
+          { texto:'Es discontinua removible, porque f(2) = 3 es igual al límite por la derecha.', feedback:'En una discontinuidad removible el límite sí existe; aquí los laterales son distintos.' },
+          { texto:'Es discontinua infinita, porque hay una asíntota vertical en x = 2.', feedback:'Los dos límites laterales son números (4 y 3), no ±∞: no hay asíntota.' },
+          { texto:'Es continua, porque los dos tramos son polinomios.', feedback:'Cada tramo es continuo, pero en el punto de cambio hay que comparar los límites laterales: 4 ≠ 3.' }
+        ]},
+      { tipo:'num', ans:2.5, tol:0.001, unidad:'', texto:'Si el primer tramo fuera <i>kx</i> − 2 (para <i>x</i> &lt; 2), ¿qué valor de <i>k</i> haría continua a la función en <i>x</i> = 2?', pista:'Iguala el límite por la izquierda, 2k − 2, con f(2) = 3.', explica:'2k − 2 = 3 ⇒ 2k = 5 ⇒ k = 5/2 = 2.5. Comprobación: 2(2.5) − 2 = 3 = f(2).' }
+    ]}
+];
+
+/* El motor de la plantilla admite tablas para completar e imágenes fijas; este examen no las usa */
+const TABLAS = {};
+const PISTAS_COL = {};
+function celda(col, ans, desc){ return { ans, tol:0, col, desc }; }
+function fmtCelda(col, v){ return String(v); }
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const FIGS = {};
+const fig = (k, cap) => `<div class="fig">${FIGS[k]()}${cap ? `<p class="fig-cap">${cap}</p>` : ''}</div>`;
+
+/* ============================================================
+   MATERIAL DE APOYO DE LOS REACTIVOS GUIADOS
+============================================================ */
+const APOYOS = {
+  ruffini(){
+    return el('div', 'card apoyo', `<p class="fig-cap" style="margin:0 0 6px">División sintética del numerador entre <i>x</i> − 2</p>
+      <div class="tabla-wrap"><table class="ruffini"><tbody>
+        <tr><td></td><td>1</td><td>−4</td><td>1</td><td>6</td></tr>
+        <tr><td class="c">2</td><td></td><td>2</td><td>…</td><td>…</td></tr>
+        <tr class="res"><td></td><td>1</td><td>?</td><td>?</td><td>?</td></tr>
+      </tbody></table></div>
+      <p class="formula">Baja el primer coeficiente · multiplica por <i>c</i> = 2 · suma la columna · el último número es el residuo</p>`);
+  },
+  trozos(){
+    return el('div', 'card apoyo', `<p class="fig-cap" style="margin:0 0 6px">Función a trozos</p>
+      <div class="expr"><i>f</i>(<i>x</i>) = ${trozos([['3<i>x</i> − 2', '<i>x</i> &lt; 2'], [`${poly([1, 0, -1])}`, '<i>x</i> ≥ 2']])}</div>
+      <p class="formula">Continua en <i>a</i>: (i) <i>f</i>(<i>a</i>) existe · (ii) el límite existe · (iii) el límite es igual a <i>f</i>(<i>a</i>)</p>`);
+  }
+};
+
+/* ============================================================
+   RESPUESTAS NUMÉRICAS
+   Se acepta punto o coma decimal y los signos %, ° o min al final.
+   Después de 2 intentos fallidos se muestra el valor correcto (0 pts).
+============================================================ */
+const MAX_FALLOS = 2;
+function parseNum(txt){
+  const t = String(txt || '').trim().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+  const f = t.match(/^([-+]?\d*\.?\d+)\/([-+]?\d*\.?\d+)$/);   /* fracciones como -3/4 */
+  if (f){ const d = Number(f[2]); return d ? Number(f[1]) / d : null; }
+  if (!/^[-+]?\d*\.?\d+$/.test(t)) return null;
+  return Number(t);
+}
+const fmtNum = v => (Math.round(v * 1000) / 1000).toString();
+/* Registra un intento numérico. Devuelve 'vacio', 'invalido', 'igual', 'ok', 'mal' o 'rev'. */
+function intentarNum(a, i, txt){
+  const st = S.log[a.id][i], it = a.items[i];
+  if (st.ok) return st.rev ? 'rev' : 'ok';
+  if (!String(txt || '').trim()) return 'vacio';
+  const v = parseNum(txt);
+  if (v === null) return 'invalido';
+  if (st.r.length && st.r[st.r.length - 1] === fmtNum(v)) return 'igual';   // mismo valor sin cambios: no gasta oportunidad
+  st.r.push(fmtNum(v));
+  if (Math.abs(v - it.ans) <= it.tol + 1e-9){ st.ok = true; return 'ok'; }
+  if (st.r.length >= MAX_FALLOS){ st.ok = true; st.rev = true; return 'rev'; }
+  return 'mal';
+}
+function cajaFinal(a, area){
+  const e = est(a);
+  const box = el('div', 'acts-row');
+  box.innerHTML = `<p class="msg ok">✓ Actividad completa · ${e.aciertos} de ${e.n} al primer intento · ${fmt(e.puntos)} de ${fmt(e.max)} pts</p>`;
+  const b = el('button', 'btn sm', textoContinuar(a)); b.type = 'button';
+  b.addEventListener('click', () => siguiente(a));
+  box.appendChild(b); area.appendChild(box);
+}
+
+/* ============================================================
+   TABLA PARA COMPLETAR (cada casilla azul es un reactivo)
+============================================================ */
+function renderTabla(a){
+  const sec = crearPagina(a);
+  const card = el('div', 'card apoyo'); sec.appendChild(card);
+  const vI = valorItem(a);
+  let h = `<div class="tabla-wrap"><table class="ft"><thead><tr>${a.T.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  a.T.filas.forEach((fila, r) => {
+    h += `<tr class="${fila[0] === 'Total' ? 'total' : ''}">` + fila.map(c => {
+      if (c && typeof c === 'object'){ const i = a.items.indexOf(c); return `<td><input class="cell-in" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="${esc(c.desc)}"></td>`; }
+      return `<td>${c}</td>`;
+    }).join('') + '</tr>';
+  });
+  h += `</tbody></table></div><p class="leyenda-celdas">Cada casilla vale ${aprox(vI)} pts.<i style="background:var(--correct-bg);border:1px solid var(--correct)"></i>correcta<i style="background:#FFF6E0;border:1px solid #B7791F"></i>se mostró la respuesta</p>`;
+  card.innerHTML = h;
+  const fila = el('div', 'acts-row'); fila.innerHTML = '<p class="msg" aria-live="polite">Llena una o varias casillas y presiona Revisar. Cada casilla tiene dos oportunidades.</p>';
+  const btn = el('button', 'btn sm', 'Revisar mis respuestas'); btn.type = 'button'; fila.appendChild(btn); card.appendChild(fila);
+  const msg = $('.msg', fila), inputs = Array.from(card.querySelectorAll('.cell-in'));
+  const pintarCelda = (inp, est_) => {
+    const i = +inp.dataset.i, st = S.log[a.id][i];
+    inp.classList.remove('mal', 'bien', 'revelada');
+    if (st.ok){ inp.value = fmtNum(a.items[i].ans); inp.disabled = true; inp.classList.add(st.rev ? 'revelada' : 'bien'); }
+    else if (est_ === 'mal'){ void inp.offsetWidth; inp.classList.add('mal'); }
+  };
+  inputs.forEach(inp => {
+    pintarCelda(inp);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); btn.click(); } });
+    inp.addEventListener('input', () => inp.classList.remove('mal'));
+  });
+  const terminar = () => { fila.remove(); cajaFinal(a, card); };
+  btn.addEventListener('click', () => {
+    let n = 0, malas = [], inval = 0, iguales = 0;
+    inputs.forEach(inp => {
+      const i = +inp.dataset.i; if (S.log[a.id][i].ok) return;
+      const r = intentarNum(a, i, inp.value);
+      if (r === 'vacio') return;
+      if (r === 'igual'){ iguales++; return; }
+      if (r === 'invalido'){ inval++; return; }
+      n++; if (r === 'mal') malas.push(a.items[i]);
+      pintarCelda(inp, r);
+    });
+    guardar(); pintarEncabezado();
+    if (est(a).completa){ terminar(); return; }
+    if (inval){ msg.className = 'msg bad'; msg.textContent = 'Escribe solo números (usa punto o coma decimal).'; return; }
+    if (!n){ msg.className = 'msg bad'; msg.textContent = iguales ? 'Cambia el valor de las casillas en rojo antes de revisar otra vez.' : 'Primero escribe al menos una respuesta.'; return; }
+    if (malas.length){ msg.className = 'msg bad'; msg.textContent = `✗ ${malas.length} casilla(s) en rojo. Pista: ${[...new Set(malas.map(m => PISTAS_COL[m.col]))].join(' ')}`; }
+    else { msg.className = 'msg ok'; msg.textContent = '✓ Correcto. Completa las casillas que faltan.'; }
+  });
+  if (est(a).completa) terminar();
+}
+
+/* ============================================================
+   CÁLCULO GUIADO (un paso a la vez)
+============================================================ */
+function renderPasos(a){
+  const sec = crearPagina(a);
+  if (a.apoyo) sec.appendChild(APOYOS[a.apoyo]());
+  const area = el('div', 'q-area'); sec.appendChild(area);
+  const vI = valorItem(a), letras = ['A', 'B', 'C', 'D', 'E'];
+  const ctx = CTX[a.id] = {
+    pintar(desplazar){
+      const pos = a.items.findIndex((_, i) => !S.log[a.id][i].ok);
+      area.innerHTML = '';
+      if (pos < 0) ctx.repaso(); else ctx.paso(pos);
+      if (desplazar){ const y = area.getBoundingClientRect().top + window.scrollY - $('#hdr').offsetHeight - 10; window.scrollTo(0, Math.max(0, y)); }
+    },
+    paso(i){
+      const it = a.items[i], st = S.log[a.id][i];
+      const card = el('div', 'card q-card');
+      card.innerHTML = `<div class="q-meta"><span class="q-num">Paso ${i + 1} de ${a.items.length}</span><span class="valor-pill">${fmt(vI)} pts</span></div>` +
+        `<div class="q-prompt">${it.texto}</div><div class="resp"></div>` +
+        `<button type="button" class="hint-btn">💡 Pista</button><p class="hint-text hidden">${it.pista}</p>` +
+        `<div class="q-feedback hidden" aria-live="polite"></div><div class="q-next hidden"></div>`;
+      const pill = $('.valor-pill', card), fb = $('.q-feedback', card), resp = $('.resp', card);
+      const perdido = () => { pill.className = 'valor-pill perdido'; pill.textContent = `0 de ${fmt(vI)} pts`; };
+      const listo = (tipo, texto) => {
+        fb.className = 'q-feedback ' + (tipo === 'rev' ? 'feedback-reveal' : 'feedback-correct'); fb.innerHTML = texto; fb.classList.remove('hidden');
+        if (st.r.length === 1 && !st.rev){ pill.className = 'valor-pill ganado'; pill.textContent = `+${fmt(vI)} pts`; }
+        const ultima = a.items.every((_, j) => S.log[a.id][j].ok);
+        const nx = $('.q-next', card); nx.classList.remove('hidden');
+        const b = el('button', 'btn sm', ultima ? textoContinuar(a) : 'Siguiente paso →'); b.type = 'button';
+        b.addEventListener('click', () => { if (ultima) siguiente(a); else ctx.pintar(true); });
+        nx.appendChild(b); b.focus({ preventScroll:true });
+      };
+      if (st.r.length) perdido();
+      if (it.tipo === 'num'){
+        resp.innerHTML = `<div class="num-row"><input class="num-in" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ej. -3/4" aria-label="Tu respuesta"><span class="unidad">${it.unidad || ''}</span><button type="button" class="btn sm">Comprobar</button></div>`;
+        const inp = $('.num-in', resp), b = $('button', resp);
+        const comprobar = () => {
+          const r = intentarNum(a, i, inp.value);
+          if (r === 'vacio' || r === 'invalido' || r === 'igual'){ fb.className = 'q-feedback feedback-incorrect'; fb.textContent = r === 'igual' ? 'Ese valor ya lo intentaste; revisa tu cálculo y escribe otro.' : 'Escribe un número (usa punto o coma decimal).'; fb.classList.remove('hidden'); return; }
+          guardar(); pintarEncabezado();
+          inp.classList.remove('mal', 'bien', 'revelada'); void inp.offsetWidth;
+          if (r === 'mal'){ inp.classList.add('mal'); perdido(); fb.className = 'q-feedback feedback-incorrect'; fb.innerHTML = `✗ ${esc(inp.value)} no es correcto. ${it.pista} Te queda un intento.`; fb.classList.remove('hidden'); inp.select(); return; }
+          inp.disabled = b.disabled = true;
+          if (r === 'ok'){ inp.classList.add('bien'); listo('ok', '✓ ' + it.explica); }
+          else { inp.classList.add('revelada'); inp.value = fmtNum(it.ans); perdido(); listo('rev', `La respuesta correcta es <b>${fmtNum(it.ans)}</b>. ${it.explica} Continúa con este valor.`); }
+        };
+        b.addEventListener('click', comprobar);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); comprobar(); } });
+      } else {
+        const opts = el('div', 'q-options'); resp.appendChild(opts);
+        S.ops[a.id][i].forEach((k, n) => {
+          const op = it.opciones[k];
+          const btn = el('button', 'bubble-option', `<span class="bubble">${letras[n]}</span><span class="op-text">${op.texto}</span>`); btn.type = 'button';
+          if (st.r.includes(k)){ btn.classList.add('is-wrong'); btn.disabled = true; }
+          btn.addEventListener('click', () => {
+            if (st.ok || btn.disabled) return;
+            st.r.push(k);
+            if (k === it.correcta){
+              st.ok = true; btn.classList.add('is-correct'); opts.classList.add('resuelta');
+              opts.querySelectorAll('.bubble-option').forEach(x => { x.disabled = true; });
+              listo('ok', '✓ ' + op.feedback);
+            } else { btn.classList.add('is-wrong', 'nuevo'); btn.disabled = true; perdido(); fb.className = 'q-feedback feedback-incorrect'; fb.innerHTML = '✗ ' + op.feedback + ' Elige otra opción.'; fb.classList.remove('hidden'); }
+            guardar(); pintarEncabezado();
+          });
+          opts.appendChild(btn);
+        });
+      }
+      $('.hint-btn', card).addEventListener('click', e => { $('.hint-text', card).classList.remove('hidden'); e.target.disabled = true; });
+      area.appendChild(card);
+    },
+    repaso(){
+      const e = est(a), card = el('div', 'card repaso');
+      const lis = a.items.map((it, i) => {
+        const st = S.log[a.id][i];
+        const resp = it.tipo === 'num' ? `${fmtNum(it.ans)} ${it.unidad || ''}` : it.opciones[it.correcta].texto;
+        const nota = st.r.length === 1 && !st.rev ? `<span class="nota">✓ al primer intento · +${fmt(vI)} pts</span>` : `<span class="nota err">${st.rev ? 'se mostró la respuesta' : `resuelto en ${st.r.length} intentos`} · 0 pts</span>`;
+        return `<li>${it.texto}<span class="resp">→ ${resp}</span>${nota}</li>`;
+      }).join('');
+      card.innerHTML = `<h3>✓ Actividad completada</h3><p class="contexto" style="margin:0">${e.aciertos} de ${e.n} al primer intento · <b>${fmt(e.puntos)} de ${fmt(e.max)} pts</b></p><ol>${lis}</ol><div class="q-next" style="margin:0 0 12px"></div>`;
+      const b = el('button', 'btn sm', textoContinuar(a)); b.type = 'button';
+      b.addEventListener('click', () => siguiente(a));
+      $('.q-next', card).appendChild(b); area.appendChild(card);
+    }
+  };
+  ctx.pintar(false);
+}
+
+/* ============================================================
+   ORDENAR PASOS (cada posición es un reactivo)
+============================================================ */
+function renderOrden(a){
+  const sec = crearPagina(a);
+  const card = el('div', 'card apoyo'); sec.appendChild(card);
+  const n = a.items.length, vI = valorItem(a);
+  card.innerHTML = `<div class="slots"></div><p class="fig-cap" style="margin:0 0 6px">Pasos disponibles · cada posición vale ${aprox(vI)} pts</p><div class="pool"></div>`;
+  const slotsEl = $('.slots', card), poolEl = $('.pool', card);
+  const fila = el('div', 'acts-row'); fila.innerHTML = '<p class="msg" aria-live="polite">Coloca los 6 pasos y presiona Revisar.</p>';
+  const btn = el('button', 'btn sm', 'Revisar el orden'); btn.type = 'button'; fila.appendChild(btn); card.appendChild(fila);
+  const msg = $('.msg', fila);
+  const pos = new Array(n).fill(null);           // paso colocado en cada posición
+  a.items.forEach((_, p) => { if (S.log[a.id][p].ok) pos[p] = p; });
+  const pintar = () => {
+    slotsEl.innerHTML = ''; poolEl.innerHTML = '';
+    pos.forEach((k, p) => {
+      const st = S.log[a.id][p];
+      const s = el('button', 'slot' + (k !== null ? ' lleno' : '') + (st.ok ? (st.rev ? ' revelada' : ' bien') : ''), `<b>${p + 1}.</b><span>${k !== null ? a.items[k].texto : '…'}</span>`);
+      s.type = 'button';
+      s.addEventListener('click', () => { if (!st.ok && k !== null){ pos[p] = null; pintar(); } });
+      slotsEl.appendChild(s);
+    });
+    S.orden[a.id].filter(k => !pos.includes(k)).forEach(k => {
+      const c = el('button', 'chip', esc(a.items[k].texto)); c.type = 'button';
+      c.addEventListener('click', () => { const p = pos.findIndex((x, j) => x === null && !S.log[a.id][j].ok); if (p >= 0){ pos[p] = k; pintar(); } });
+      poolEl.appendChild(c);
+    });
+    btn.disabled = pos.some(x => x === null);
+  };
+  const terminar = () => { fila.remove(); pintar(); cajaFinal(a, card); };
+  btn.addEventListener('click', () => {
+    let malas = 0;
+    pos.forEach((k, p) => {
+      const st = S.log[a.id][p]; if (st.ok || k === null) return;
+      st.r.push(k);
+      if (k === p) st.ok = true;
+      else if (st.r.length >= MAX_FALLOS){ st.ok = true; st.rev = true; pos[p] = p; }
+      else { malas++; pos[p] = null; }
+    });
+    guardar(); pintarEncabezado(); pintar();
+    if (est(a).completa){ terminar(); return; }
+    msg.className = 'msg bad'; msg.textContent = `✗ ${malas} paso(s) fuera de lugar regresaron al banco. Los verdes ya están bien. Piensa qué necesitas calcular antes de cada paso.`;
+  });
+  pintar();
+  if (est(a).completa) terminar();
+}
+
+/* ============================================================
+   CONSTRUIR UN HISTOGRAMA (cada barra es un reactivo)
+============================================================ */
+function renderHist(a){
+  const sec = crearPagina(a);
+  const e = a.edges, n = a.fi.length, vI = valorItem(a);
+  const tabla = el('div', 'card apoyo', `<table class="ft hb-tabla"><thead><tr><th>Clase (${a.unidad})</th><th>fi</th></tr></thead><tbody>${a.fi.map((f, i) => `<tr><td>${clase(e, i)}</td><td><b>${f}</b></td></tr>`).join('')}<tr class="total"><td>Total</td><td>${sum(a.fi)}</td></tr></tbody></table>`);
+  sec.appendChild(tabla);
+  const card = el('div', 'card apoyo hb'); sec.appendChild(card);
+  const alt = a.fi.map((f, i) => S.log[a.id][i].ok ? f : 0), tocada = new Array(n).fill(false);
+  card.innerHTML = `<div class="fig"></div><div class="hb-ctrl"></div>`;
+  const figEl = $('.fig', card), ctrl = $('.hb-ctrl', card);
+  const fila = el('div', 'acts-row'); fila.innerHTML = `<p class="msg" aria-live="polite">Cada barra vale ${aprox(vI)} pts. Ajusta las barras y presiona Revisar.</p>`;
+  const btn = el('button', 'btn sm', 'Revisar el histograma'); btn.type = 'button'; fila.appendChild(btn); card.appendChild(fila);
+  const msg = $('.msg', fila);
+  const dibujar = () => {
+    figEl.innerHTML = svgHist({ edges:e, fi:alt, titulo:a.tituloFig, xlab:a.variable, ylab:'Estudiantes', ymax:a.ymax, ystep:2 });
+    Array.from(ctrl.children).forEach((r, i) => { $('output', r).textContent = alt[i]; });
+  };
+  a.fi.forEach((_, i) => {
+    const st = S.log[a.id][i];
+    const r = el('div', 'hb-row' + (st.ok ? (st.rev ? ' revelada' : ' bien') : ''), `<span>${clase(e, i).replace(', ', ',')}</span><button type="button" aria-label="Bajar">−</button><output>0</output><button type="button" aria-label="Subir">+</button>`);
+    const [menos, mas] = r.querySelectorAll('button');
+    const cambiar = d => { if (S.log[a.id][i].ok) return; alt[i] = Math.max(0, Math.min(a.ymax, alt[i] + d)); tocada[i] = true; r.classList.remove('mal'); dibujar(); };
+    menos.addEventListener('click', () => cambiar(-1)); mas.addEventListener('click', () => cambiar(1));
+    if (st.ok) menos.disabled = mas.disabled = true;
+    ctrl.appendChild(r);
+  });
+  /* Arrastre sobre la gráfica: la barra bajo el dedo toma la altura del dedo */
+  let arrastrando = false;
+  const desdePunto = ev => {
+    const svg = $('svg', figEl); if (!svg) return;
+    const b = svg.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * G.w, sy = (ev.clientY - b.top) / b.height * G.h;
+    const c = e[1] - e[0], x0 = e[0] - c * 0.4, x1 = e[e.length - 1] + c * 0.4;
+    const v = x0 + (sx - G.ml) / (G.w - G.ml - G.mr) * (x1 - x0);
+    const i = Math.floor((v - e[0]) / c); if (i < 0 || i >= n || S.log[a.id][i].ok) return;
+    const y = Math.round((G.h - G.mb - sy) / (G.h - G.mt - G.mb) * a.ymax);
+    const nv = Math.max(0, Math.min(a.ymax, y));
+    if (nv !== alt[i] || !tocada[i]){ alt[i] = nv; tocada[i] = true; ctrl.children[i].classList.remove('mal'); dibujar(); }
+  };
+  figEl.addEventListener('pointerdown', ev => { arrastrando = true; try { figEl.setPointerCapture(ev.pointerId); } catch (x) {} desdePunto(ev); ev.preventDefault(); });
+  figEl.addEventListener('pointermove', ev => { if (arrastrando){ desdePunto(ev); ev.preventDefault(); } });
+  ['pointerup', 'pointercancel'].forEach(t => figEl.addEventListener(t, () => { arrastrando = false; }));
+  figEl.style.touchAction = 'none';
+  const terminar = () => { fila.remove(); ctrl.querySelectorAll('button').forEach(b => { b.disabled = true; }); cajaFinal(a, card); };
+  btn.addEventListener('click', () => {
+    let malas = 0, evaluadas = 0;
+    a.fi.forEach((f, i) => {
+      const st = S.log[a.id][i]; if (st.ok || !tocada[i]) return;
+      const r = intentarNum(a, i, String(alt[i])), row = ctrl.children[i];
+      if (r === 'igual'){ malas++; return; }
+      evaluadas++;
+      row.classList.remove('mal'); void row.offsetWidth;
+      if (r === 'ok') row.classList.add('bien');
+      else if (r === 'rev'){ alt[i] = f; row.classList.add('revelada'); }
+      else { row.classList.add('mal'); malas++; }
+      if (st.ok) row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    });
+    dibujar(); guardar(); pintarEncabezado();
+    if (est(a).completa){ terminar(); return; }
+    if (!evaluadas){ msg.className = 'msg'; msg.textContent = 'Primero ajusta al menos una barra.'; return; }
+    msg.className = malas ? 'msg bad' : 'msg ok';
+    msg.textContent = malas ? `✗ ${malas} barra(s) en rojo no coinciden con la tabla. La altura de cada barra es la frecuencia de su clase.` : '✓ Correcto. Ajusta las barras que faltan.';
+  });
+  dibujar();
+  if (est(a).completa) terminar();
+}
+/* ============================================================
+   UTILIDADES
+============================================================ */
+const $ = (s, r) => (r || document).querySelector(s);
+function el(tag, cls, html){ const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const limpiar = t => String(t).replace(/<[^>]+>/g, '');
+const r1 = x => Math.round((x + 1e-9) * 10) / 10;
+function fmt(x){ return (Math.round((x + 1e-9) * 100) / 100).toFixed(2).replace(/0$/, ''); }
+function aprox(x){ return (Math.abs(x - Math.round(x * 100) / 100) > 1e-6 ? '≈' : '') + fmt(x); }
+
+/* Normalización de datos: cada reactivo sabe cuál es su destino / respuesta correcta */
+materializar(1);   /* reactivos provisionales para la tabla de ponderación */
+ACTS.forEach(a => {
+  if (a.tipo === 'mapa'){ a.zonas = {}; a.items.forEach(it => { a.zonas[it.key] = it.etiqueta; it.dest = it.key; it.texto = it.def; }); }
+  if (a.tipo === 'clasif'){ a.zonas = {}; a.categorias.forEach(c => { a.zonas[c.key] = c.label; }); a.items.forEach(it => { it.dest = it.cat; }); }
+  if (a.tipo === 'casos' || a.tipo === 'pasos'){ a.items.forEach(q => { if (q.opciones) q.correcta = q.opciones.findIndex(o => o.correcta); }); }
+  if (a.tipo === 'tabla'){ a.T = TABLAS[a.tabla](); a.items = []; a.T.filas.forEach(f => f.forEach(c => { if (c && typeof c === 'object'){ c.texto = c.desc; a.items.push(c); } })); }
+  if (a.tipo === 'hist'){ a.items = a.fi.map((f, i) => ({ texto:`Altura de la barra ${clase(a.edges, i)}`, ans:f, tol:0 })); }
+  if (a.tipo === 'orden'){ a.items.forEach((it, i) => { it.ans = i; }); }
+});
+const BLOQUE_TXT = Object.fromEntries(Object.entries(BLOQUES).map(([k, b]) => [k, b.nombre]));
+const TIPO_TXT = a => ({ mapa:'Mapa conceptual', clasif:'Clasificación', casos:'Opción múltiple', tabla:'Completar tabla', pasos:'Cálculo guiado', orden:'Ordenar pasos', hist:'Construir gráfica' })[a.tipo];
+const clave = a => ({ mapa:'mapa', clasif:'clasif', casos:'caso' })[a.tipo] || 'calc';
+const CLAVE_TXT = { mapa:'Mapas', clasif:'Clasificación', caso:'Opción múltiple', calc:'Cálculo y construcción' };
+const esNum = (a, it) => a.tipo === 'tabla' || a.tipo === 'hist' || (a.tipo === 'pasos' && it.tipo === 'num');
+const tieneOps = (a, it) => a.tipo === 'casos' || (a.tipo === 'pasos' && it.tipo === 'opc');
+
+/* ============================================================
+   PONDERACIÓN (escala 0 a 10)
+============================================================ */
+const BRUTO = ACTS.reduce((s, a) => s + (VALORES[a.id] || 0), 0);
+const FACTOR = 10 / BRUTO;
+const valorAct = a => (VALORES[a.id] || 0) * FACTOR;
+const valorItem = a => valorAct(a) / a.items.length;
+
+/* ============================================================
+   ESTADO DEL INTENTO (se guarda en el dispositivo)
+============================================================ */
+const LS_KEY = 'cdi1_lim_eval_v1', LS_INT = 'cdi1_lim_intentos';
+let S = null;          // estado del intento en curso
+const CTX = {};        // controladores de cada actividad
+
+function ordenDe(a){
+  const idx = a.items.map((_, i) => i);
+  if (a.tipo === 'tabla' || a.tipo === 'pasos' || a.tipo === 'hist') return idx;   // orden fijo
+  if (!a.items.some(q => q.paso)) return shuffle(idx);
+  const pasos = [...new Set(a.items.map(q => q.paso || 0))].sort((x, y) => x - y);
+  return pasos.flatMap(p => shuffle(idx.filter(i => (a.items[i].paso || 0) === p)));
+}
+function nuevoEstado(alumno){
+  const seed = semilla();
+  materializar(seed);   /* datos nuevos para este intento */
+  const s = { v:4, seed, alumno, inicio:Date.now(), fin:null, intento:1, pagina:ACTS[0].id, orden:{}, ops:{}, log:{} };
+  ACTS.forEach(a => {
+    s.orden[a.id] = ordenDe(a);
+    s.log[a.id] = a.items.map(() => ({ r:[], ok:false }));
+    if (a.items.some(q => tieneOps(a, q))) s.ops[a.id] = a.items.map(q => tieneOps(a, q) ? shuffle(q.opciones.map((_, i) => i)) : null);
+  });
+  return s;
+}
+function guardar(){
+  if (!S || S.demo) return;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento: la actividad sigue funcionando */ }
+}
+function cargar(){
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (!s || s.v !== 4 || !s.alumno || !Number.isFinite(s.seed)) return null;
+    if (Date.now() - s.inicio > 12 * 3600 * 1000) return null;   // los intentos guardados caducan a las 12 horas
+    const ok = ACTS.every(a => Array.isArray(s.log[a.id]) && s.log[a.id].length === a.items.length &&
+      Array.isArray(s.orden[a.id]) && s.orden[a.id].length === a.items.length &&
+      (!a.items.some(q => tieneOps(a, q)) || (s.ops[a.id] && s.ops[a.id].length === a.items.length)));
+    return ok ? s : null;
+  } catch (e) { return null; }
+}
+function borrarGuardado(){ try { localStorage.removeItem(LS_KEY); } catch (e) {} }
+function leerIntentos(cuenta){
+  try { return (JSON.parse(localStorage.getItem(LS_INT) || '{}')[cuenta]) || 0; } catch (e) { return 0; }
+}
+function contarIntento(cuenta){
+  try {
+    const m = JSON.parse(localStorage.getItem(LS_INT) || '{}');
+    m[cuenta] = (m[cuenta] || 0) + 1;
+    localStorage.setItem(LS_INT, JSON.stringify(m));
+    return m[cuenta];
+  } catch (e) { return 1; }
+}
+
+/* ============================================================
+   CÁLCULO DE RESULTADOS
+============================================================ */
+function est(a){
+  const L = S.log[a.id];
+  const hechos = L.filter(x => x.ok).length;
+  const aciertos = L.filter(x => x.ok && x.r.length === 1 && !x.rev).length;
+  const fallidos = L.reduce((s, x) => s + x.r.length - (x.ok && !x.rev ? 1 : 0), 0);
+  return { n:L.length, hechos, aciertos, fallidos, completa:hechos === L.length, max:valorAct(a), puntos:aciertos / L.length * valorAct(a) };
+}
+function totales(){
+  const T = { pts:0, aciertos:0, n:0, fallidos:0, hechos:0,
+    b:Object.fromEntries(Object.keys(BLOQUES).map(k => [k, { pts:0, max:0 }])),
+    t:Object.fromEntries(Object.keys(CLAVE_TXT).map(k => [k, { pts:0, max:0 }])) };
+  ACTS.forEach(a => {
+    const e = est(a);
+    T.pts += e.puntos; T.aciertos += e.aciertos; T.n += e.n; T.fallidos += e.fallidos; T.hechos += e.hechos;
+    T.b[a.bloque].pts += e.puntos; T.b[a.bloque].max += e.max;
+    T.t[clave(a)].pts += e.puntos; T.t[clave(a)].max += e.max;
+  });
+  T.salidas = S.salidas || 0; T.penal = penalizacion(T.salidas);
+  T.cal = r1(Math.max(0, T.pts - T.penal));
+  return T;
+}
+const fechaTxt = () => new Date(S.inicio).toLocaleString('es-MX', { dateStyle:'short', timeStyle:'short' });
+const duracionMin = () => Math.max(1, Math.round(((S.fin || Date.now()) - S.inicio) / 60000));
+
+/* ============================================================
+   ENCABEZADO, AVANCE Y NAVEGACIÓN
+============================================================ */
+let paginaActual = 'registro';
+const desbloqueada = i => !!S && ACTS.slice(0, i).every(a => est(a).completa);
+const todoCompleto = () => !!S && ACTS.every(a => est(a).completa);
+
+function pintarEncabezado(){
+  const nav = $('#steps');
+  if (!nav.children.length){
+    ACTS.forEach((a, i) => {
+      const b = el('button', 'step' + (i > 0 && a.bloque !== ACTS[i - 1].bloque ? ' b2-ini' : ''));
+      b.type = 'button';
+      b.style.flex = Math.max(valorAct(a), 0.3).toFixed(3) + ' 1 0px';
+      b.addEventListener('click', () => { if (desbloqueada(i)) mostrar(a.id); });
+      nav.appendChild(b);
+    });
+    $('#stepsLegend').innerHTML = Object.entries(BLOQUES).map(([k, b]) => `<span style="flex:${ACTS.filter(a => a.bloque === k).reduce((s, a) => s + Math.max(valorAct(a), 0.3), 0).toFixed(2)} 1 0px">${b.corto}</span>`).join('');
+  }
+  ACTS.forEach((a, i) => {
+    const b = nav.children[i];
+    const abierta = desbloqueada(i), hecha = !!S && est(a).completa;
+    b.disabled = !abierta;
+    b.className = b.className.replace(/ (abierto|hecho|activo)/g, '') + (abierta ? ' abierto' : '') + (hecha ? ' hecho' : '') + (paginaActual === a.id ? ' activo' : '');
+    const estado = hecha ? 'completada' : (abierta ? 'disponible' : 'bloqueada');
+    b.title = `${a.corto} · vale ${fmt(valorAct(a))} pts · ${estado}`;
+    b.setAttribute('aria-label', b.title);
+  });
+  $('#scoreTag').innerHTML = S ? (() => { const T = totales(); return `Puntos: <b>${Math.max(0, T.pts - T.penal).toFixed(1)}</b> / 10` + (T.salidas ? ` <span title="Salidas de la pantalla" style="color:#8E332C">· ⚠ ${T.salidas}</span>` : ''); })() : '';
+  const a = ACTS.find(x => x.id === paginaActual);
+  $('#hdrTitle').textContent = a ? `${a.bloque} · ${limpiar(a.titulo)}` : (paginaActual === 'cierre' ? 'Resultados' : 'Evaluación · Noción de límite');
+  medirHeader();
+}
+function medirHeader(){ document.documentElement.style.setProperty('--hdr-h', $('#hdr').offsetHeight + 'px'); }
+window.addEventListener('resize', medirHeader);
+
+function mostrar(id){
+  paginaActual = id;
+  document.body.classList.toggle('en-actividad', ACTS.some(a => a.id === id));
+  document.querySelectorAll('.pagina').forEach(p => p.classList.toggle('active', p.id === 'p-' + id));
+  if (S && ACTS.some(a => a.id === id)){ S.pagina = id; guardar(); }
+  pintarEncabezado();
+  window.scrollTo(0, 0);
+}
+function siguiente(a){
+  const i = ACTS.indexOf(a);
+  if (i < ACTS.length - 1) mostrar(ACTS[i + 1].id);
+  else { mostrarCierre(); mostrar('cierre'); }
+}
+function textoContinuar(a){
+  const i = ACTS.indexOf(a);
+  if (i === ACTS.length - 1) return 'Ver mis resultados →';
+  const sig = ACTS[i + 1];
+  return sig.bloque !== a.bloque ? `Continuar al ${BLOQUES[sig.bloque].nombre} →` : `Continuar: ${sig.corto} →`;
+}
+
+function crearPagina(a){
+  const sec = el('section', 'pagina'); sec.id = 'p-' + a.id;
+  const cls = a.tipo === 'mapa' ? 'bajo' : (valorItem(a) >= 0.11 ? 'alto' : '');
+  const extra = a.tipo === 'mapa' ? 'diagnóstico' : `${a.items.length} × ${aprox(valorItem(a))}`;
+  sec.innerHTML =
+    `<div class="act-top"><span class="bloque-badge"><span class="largo">${BLOQUE_TXT[a.bloque]}</span><span class="corto">${BLOQUES[a.bloque].corto}</span></span>` +
+    `<span class="valor-pill ${cls}">Vale ${fmt(valorAct(a))} pts <small>· ${extra}</small></span></div>` +
+    `<h2>${a.icono} ${a.titulo}</h2><p class="contexto">${a.contexto}</p>`;
+  $('#acts').appendChild(sec);
+  return sec;
+}
+
+/* ============================================================
+   MOTOR DE ARRASTRAR Y SOLTAR (pointer events: dedo, ratón y lápiz)
+   - Arrastrar: la tarjeta "fantasma" sigue al dedo y anuncia la casilla destino.
+   - Tocar: se toca la tarjeta y luego la casilla (sin arrastrar).
+   - Teclado: Tab + Enter sobre tarjeta y casilla.
+============================================================ */
+let D = null;   // arrastre en curso
+
+function zonaEn(ctx, x, y){
+  if (y < $('#hdr').getBoundingClientRect().bottom) return null;
+  const d = ctx.dock.getBoundingClientRect();
+  if (x >= d.left && x <= d.right && y >= d.top && y <= d.bottom) return null;
+  let mejor = null, dist = Infinity;
+  ctx.zonasEl.forEach(z => {
+    if (z.classList.contains('llena')) return;
+    const r = z.getBoundingClientRect();
+    const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+    const dd = Math.hypot(dx, dy);
+    if (dd < dist){ dist = dd; mejor = z; }
+  });
+  return dist <= 16 ? mejor : null;
+}
+function moverFantasma(){
+  const g = D.ghost, w = g.offsetWidth, h = g.offsetHeight;
+  let x, y;
+  if (D.tactil){ x = D.x - w / 2; y = D.y - h - 22; if (y < 4) y = D.y + 30; }
+  else { x = D.x + 14; y = D.y + 14; }
+  x = Math.max(6, Math.min(x, window.innerWidth - w - 6));
+  y = Math.max(4, Math.min(y, window.innerHeight - h - 4));
+  g.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+function marcarZona(){
+  const z = zonaEn(D.ctx, D.x, D.y);
+  if (z !== D.zona){
+    if (D.zona) D.zona.classList.remove('sobre');
+    D.zona = z;
+    if (z) z.classList.add('sobre');
+    D.ghost.classList.toggle('sobre', !!z);
+    D.ghost.firstChild.textContent = z ? '↓ Soltar en: ' + D.ctx.a.zonas[z.dataset.key] : 'Llévala a una casilla';
+  }
+}
+function bucleScroll(){
+  if (!D) return;
+  const hb = $('#hdr').getBoundingClientRect().bottom;
+  const d = D.ctx.dock.getBoundingClientRect();
+  const enBanco = D.x >= d.left && D.x <= d.right && D.y >= d.top && D.y <= d.bottom;
+  if (!enBanco) D.salio = true;
+  /* La página solo se desplaza si el dedo se QUEDA un momento en el borde superior o inferior;
+     así, soltar una tarjeta en una casilla cercana al borde no mueve el tablero. */
+  const BANDA = 28, ESPERA = 260;
+  let dir = 0, prof = 0;
+  if (D.y < hb + BANDA){ dir = -1; prof = hb + BANDA - D.y; }
+  else if (D.salio && D.y > window.innerHeight - BANDA){ dir = 1; prof = D.y - (window.innerHeight - BANDA); }
+  if (dir !== D.dir){ D.dir = dir; D.tBorde = performance.now(); }
+  if (dir && performance.now() - D.tBorde > ESPERA){ window.scrollBy(0, dir * (4 + Math.round(prof / 4))); marcarZona(); }
+  D.raf = requestAnimationFrame(bucleScroll);
+}
+function terminarArrastre(soltar){
+  if (!D) return;
+  const d = D; D = null;
+  cancelAnimationFrame(d.raf);
+  d.ghost.remove();
+  d.chip.classList.remove('arrastrando');
+  document.body.classList.remove('arrastrando');
+  if (d.zona) d.zona.classList.remove('sobre');
+  d.chip._tArrastre = Date.now();
+  if (soltar && d.zona) d.ctx.intentar(d.chip, d.zona);
+}
+document.addEventListener('touchmove', e => { if (D && e.cancelable) e.preventDefault(); }, { passive:false });
+/* Toque sobre una casilla: se atiende en pointerup (no depende del clic sintético) y también con clic/teclado. */
+function alTocar(elem, fn){
+  let p = null, t = 0;
+  elem.addEventListener('pointerdown', e => { p = { id:e.pointerId, x:e.clientX, y:e.clientY }; });
+  elem.addEventListener('pointerup', e => {
+    if (p && p.id === e.pointerId && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10){ t = Date.now(); fn(); }
+    p = null;
+  });
+  elem.addEventListener('pointercancel', () => { p = null; });
+  elem.addEventListener('click', () => { if (Date.now() - t > 600) fn(); });
+  elem.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(); } });
+}
+function hacerArrastrable(chip, ctx){
+  let p = null;
+  chip.addEventListener('pointerdown', e => {
+    if (e.button > 0 || D) return;
+    p = { id:e.pointerId, x0:e.clientX, y0:e.clientY };
+    try { chip.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  chip.addEventListener('pointermove', e => {
+    if (!p || e.pointerId !== p.id) return;
+    if (!D){
+      if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 7) return;
+      ctx.seleccionar(null);
+      const ghost = el('div', 'ghost', '<span class="g-dest">Llévala a una casilla</span><span class="g-text"></span>');
+      ghost.lastChild.textContent = chip.textContent;
+      document.body.appendChild(ghost);
+      chip.classList.add('arrastrando');
+      document.body.classList.add('arrastrando');
+      D = { ctx, chip, ghost, zona:null, x:e.clientX, y:e.clientY, tactil:e.pointerType !== 'mouse', salio:false, raf:0, dir:0, tBorde:0 };
+      D.raf = requestAnimationFrame(bucleScroll);
+    }
+    D.x = e.clientX; D.y = e.clientY;
+    moverFantasma(); marcarZona();
+    e.preventDefault();
+  });
+  chip.addEventListener('pointerup', e => {
+    if (!p || e.pointerId !== p.id) return;
+    p = null;
+    if (D && D.chip === chip){ D.x = e.clientX; D.y = e.clientY; marcarZona(); terminarArrastre(true); }
+    else if (!D){ chip._tToque = Date.now(); ctx.seleccionar(ctx.sel === chip ? null : chip); }   // toque sin arrastre: selecciona
+  });
+  chip.addEventListener('pointercancel', () => { p = null; if (D && D.chip === chip) terminarArrastre(false); });
+  chip.addEventListener('click', () => {
+    if (Date.now() - Math.max(chip._tArrastre || 0, chip._tToque || 0) < 600) return;   // ya se atendió con el dedo o el ratón
+    ctx.seleccionar(ctx.sel === chip ? null : chip);                                      // activación con teclado
+  });
+  /* Al cancelar el touchstart el navegador no genera desplazamientos ni "lanzamientos" (fling) con esta tarjeta:
+     el arrastre queda por completo a cargo de los pointer events de arriba. */
+  chip.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive:false });
+  chip.addEventListener('contextmenu', e => e.preventDefault());
+  chip.addEventListener('dragstart', e => e.preventDefault());
+}
+
+/* ============================================================
+   ACTIVIDADES DE ARRASTRAR: MAPAS (una pantalla por mapa) Y CLASIFICACIONES
+============================================================ */
+function crearZona(a, key, cls){
+  const z = el('div', 'zona ' + (cls || ''));
+  z.dataset.key = key; z.tabIndex = 0; z.setAttribute('role', 'button');
+  if (a.tipo === 'mapa'){
+    z.innerHTML = `<span class="z-label">${a.zonas[key]}</span><span class="z-content"></span>`;
+  } else {
+    const c = a.categorias.find(x => x.key === key);
+    z.classList.add('bin');
+    z.innerHTML = `<div class="bin-head"><span class="bin-dot" style="background:${c.color}"></span><span class="z-label">${c.label}</span><span class="bin-count">0</span></div><div class="bin-list"></div>`;
+  }
+  return z;
+}
+function renderArrastre(a){
+  const sec = crearPagina(a);
+  const layout = el('div', 'drag-layout');
+  const board = el('div', 'card board');
+  const zonas = {};
+  if (a.tipo === 'mapa'){
+    const tree = el('div', 'tree' + (a.ramas.some(r => r.hijos) ? '' : ' apila'));
+    tree.appendChild(el('div', 'root-box', a.raiz));
+    tree.appendChild(el('div', 'stem'));
+    const ramas = el('div', 'ramas'); ramas.style.setProperty('--n', a.ramas.length);
+    a.ramas.forEach(r => {
+      const col = el('div', 'rama');
+      col.appendChild(zonas[r.key] = crearZona(a, r.key, r.hijos ? 'rama-z' : ''));
+      if (r.hijos){
+        const h = el('div', 'hijos');
+        r.hijos.forEach(k => h.appendChild(zonas[k] = crearZona(a, k)));
+        col.appendChild(h);
+      }
+      ramas.appendChild(col);
+    });
+    tree.appendChild(ramas);
+    board.appendChild(tree);
+  } else {
+    const bins = el('div', 'bins');
+    a.categorias.forEach(c => bins.appendChild(zonas[c.key] = crearZona(a, c.key)));
+    board.appendChild(bins);
+  }
+  const dock = el('aside', 'card dock');
+  dock.innerHTML =
+    `<div class="dock-head"><span class="dock-title">${a.banco} · ${aprox(valorItem(a))} pts c/u</span><span class="dock-count"></span></div>` +
+    `<div class="dock-msg" aria-live="polite"></div>` +
+    `<div class="dock-body"><button type="button" class="nav-btn prev" aria-label="Tarjeta anterior">‹</button><div class="chips"></div>` +
+    `<button type="button" class="nav-btn next" aria-label="Tarjeta siguiente">›</button></div><div class="dock-done hidden"></div>`;
+  layout.appendChild(board); layout.appendChild(dock); sec.appendChild(layout);
+
+  const MSG_INI = 'Arrastra la tarjeta, o tócala y toca su casilla.';
+  const chipsBox = $('.chips', dock), msgEl = $('.dock-msg', dock);
+  const ctx = CTX[a.id] = {
+    a, sec, board, dock, sel:null, cur:0, zonasEl:Object.values(zonas),
+    restantes(){ return Array.from(chipsBox.children); },
+    msg(t, cls){ msgEl.className = 'dock-msg ' + (cls || ''); msgEl.textContent = t; },
+    seleccionar(chip){
+      if (ctx.sel) ctx.sel.classList.remove('sel');
+      ctx.sel = chip;
+      if (chip){ chip.classList.add('sel'); ctx.msg('Ahora toca la casilla donde va esta tarjeta.'); }
+      else if (!msgEl.classList.contains('ok') && !msgEl.classList.contains('bad')) ctx.msg(MSG_INI);
+      layout.classList.toggle('armado', !!chip);
+    },
+    actualizar(){
+      const rs = ctx.restantes();
+      if (ctx.cur >= rs.length) ctx.cur = 0;
+      rs.forEach((c, i) => c.classList.toggle('current', i === ctx.cur));
+      $('.dock-count', dock).innerHTML = rs.length ? `<span class="solo-movil">tarjeta ${ctx.cur + 1} de ${rs.length}</span><span class="solo-escritorio">faltan ${rs.length}</span>` : '';
+      $('.prev', dock).disabled = $('.next', dock).disabled = rs.length < 2;
+      if (!rs.length) ctx.terminar();
+    },
+    colocar(i){
+      const it = a.items[i], z = zonas[it.dest];
+      if (a.tipo === 'mapa'){ z.classList.add('ok', 'llena'); $('.z-content', z).textContent = it.def; z.setAttribute('aria-label', `${it.etiqueta}: ${it.def}`); }
+      else { $('.bin-list', z).appendChild(el('div', 'bin-item')).innerHTML = it.texto; $('.bin-count', z).textContent = $('.bin-list', z).children.length + ' ✓'; }
+    },
+    intentar(chip, z){
+      const i = +chip.dataset.i, it = a.items[i], st = S.log[a.id][i], key = z.dataset.key;
+      if (st.ok) return;
+      ctx.seleccionar(null);
+      if (z.classList.contains('llena')){ ctx.msg('Esa casilla ya está completa; elige otra.'); return; }
+      st.r.push(key);
+      if (key === it.dest){
+        st.ok = true;
+        chip.remove();
+        ctx.colocar(i);
+        ctx.msg(st.r.length === 1 ? `✓ ¡Correcto al primer intento! (${aprox(valorItem(a))} pts)` : '✓ Correcto, pero ya no suma: falló el primer intento.', 'ok');
+        ctx.actualizar();
+      } else {
+        z.classList.add('mal'); setTimeout(() => z.classList.remove('mal'), 450);
+        chip.classList.add('rebote'); setTimeout(() => chip.classList.remove('rebote'), 450);
+        ctx.msg(`✗ No corresponde a «${a.zonas[key]}». Inténtalo de nuevo.`, 'bad');
+      }
+      guardar(); pintarEncabezado();
+    },
+    terminar(){
+      const e = est(a);
+      board.classList.add('completo');
+      $('.dock-head', dock).classList.add('hidden'); $('.dock-body', dock).classList.add('hidden'); msgEl.classList.add('hidden');
+      const done = $('.dock-done', dock); done.classList.remove('hidden');
+      done.innerHTML = `<p>✓ ${a.tipo === 'mapa' ? 'Mapa completo' : 'Clasificación completa'}<small>${e.aciertos} de ${e.n} al primer intento · ${fmt(e.puntos)} de ${fmt(e.max)} pts</small></p>`;
+      const b = el('button', 'btn sm', textoContinuar(a)); b.type = 'button';
+      b.addEventListener('click', () => siguiente(a));
+      done.appendChild(b);
+    }
+  };
+  S.orden[a.id].forEach(i => {
+    if (S.log[a.id][i].ok){ ctx.colocar(i); return; }
+    const chip = el('button', 'chip'); chip.type = 'button'; chip.dataset.i = i; chip.innerHTML = a.items[i].texto;
+    chipsBox.appendChild(chip);
+    hacerArrastrable(chip, ctx);
+  });
+  ctx.zonasEl.forEach(z => {
+    const usar = () => {
+      if (ctx.sel) ctx.intentar(ctx.sel, z);
+      else if (!ctx.restantes().length) return;
+      else if (z.classList.contains('llena')) ctx.msg(a.zonas[z.dataset.key] + ': ' + a.items.find(it => it.key === z.dataset.key).def);   // repasar lo ya colocado
+      else ctx.msg('Primero toca (o arrastra) una tarjeta del banco.');
+    };
+    alTocar(z, usar);
+  });
+  $('.prev', dock).addEventListener('click', () => { const n = ctx.restantes().length; ctx.seleccionar(null); ctx.cur = (ctx.cur - 1 + n) % n; ctx.actualizar(); });
+  $('.next', dock).addEventListener('click', () => { const n = ctx.restantes().length; ctx.seleccionar(null); ctx.cur = (ctx.cur + 1) % n; ctx.actualizar(); });
+  ctx.msg(MSG_INI);
+  ctx.actualizar();
+}
+
+/* ============================================================
+   PREGUNTAS DE OPCIÓN MÚLTIPLE (una pregunta a la vez)
+============================================================ */
+function renderCasos(a){
+  const sec = crearPagina(a);
+  if (a.apoyo) sec.appendChild(APOYOS[a.apoyo]());
+  const area = el('div', 'q-area'); sec.appendChild(area);
+  const letras = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const vI = valorItem(a);
+  const ctx = CTX[a.id] = {
+    a, sec,
+    pintar(desplazar){
+      const orden = S.orden[a.id];
+      const pos = orden.findIndex(i => !S.log[a.id][i].ok);
+      area.innerHTML = '';
+      if (pos < 0) ctx.repaso(); else ctx.pregunta(pos);
+      if (desplazar){ const y = area.getBoundingClientRect().top + window.scrollY - $('#hdr').offsetHeight - 10; window.scrollTo(0, Math.max(0, y)); }
+    },
+    pregunta(pos){
+      const orden = S.orden[a.id], i = orden[pos], q = a.items[i], st = S.log[a.id][i];
+      const card = el('div', 'card q-card');
+      card.innerHTML =
+        `<div class="q-meta"><span class="q-num">Pregunta ${pos + 1} de ${orden.length}</span><span class="valor-pill">${fmt(vI)} pts</span></div>` +
+        (q.fig ? fig(q.fig) : '') + `<div class="q-prompt">${q.texto}</div><div class="q-options" role="group" aria-label="Opciones de respuesta"></div>` +
+        `<button type="button" class="hint-btn">💡 Pista</button><p class="hint-text hidden">${q.pista}</p>` +
+        `<div class="q-feedback hidden" aria-live="polite"></div><div class="q-next hidden"></div>`;
+      const pill = $('.valor-pill', card), opts = $('.q-options', card), fb = $('.q-feedback', card);
+      const perdido = () => { pill.className = 'valor-pill perdido'; pill.textContent = `0 de ${fmt(vI)} pts`; };
+      if (st.r.length) perdido();
+      S.ops[a.id][i].forEach((k, n) => {
+        const op = q.opciones[k];
+        const btn = el('button', 'bubble-option', `<span class="bubble">${letras[n]}</span><span class="op-text">${op.texto}</span>`);
+        btn.type = 'button';
+        if (st.r.includes(k)){ btn.classList.add('is-wrong'); btn.disabled = true; }
+        btn.addEventListener('click', () => {
+          if (st.ok || btn.disabled) return;
+          st.r.push(k);
+          if (k === q.correcta){
+            st.ok = true;
+            btn.classList.add('is-correct');
+            opts.classList.add('resuelta');
+            opts.querySelectorAll('.bubble-option').forEach(b => { b.disabled = true; });
+            fb.innerHTML = '✓ ' + op.feedback; fb.className = 'q-feedback feedback-correct';
+            if (st.r.length === 1){ pill.className = 'valor-pill ganado'; pill.textContent = `+${fmt(vI)} pts`; }
+            const ultima = orden.every(j => S.log[a.id][j].ok);
+            const nx = $('.q-next', card); nx.classList.remove('hidden');
+            const b = el('button', 'btn sm', ultima ? textoContinuar(a) : 'Siguiente pregunta →'); b.type = 'button';
+            b.addEventListener('click', () => { if (ultima) siguiente(a); else ctx.pintar(true); });
+            nx.appendChild(b);
+          } else {
+            btn.classList.add('is-wrong', 'nuevo'); btn.disabled = true;
+            fb.innerHTML = '✗ ' + op.feedback + ' Elige otra opción.'; fb.className = 'q-feedback feedback-incorrect';
+            perdido();
+          }
+          guardar(); pintarEncabezado();
+        });
+        opts.appendChild(btn);
+      });
+      $('.hint-btn', card).addEventListener('click', e => { $('.hint-text', card).classList.remove('hidden'); e.target.disabled = true; });
+      area.appendChild(card);
+    },
+    repaso(){
+      const e = est(a);
+      const card = el('div', 'card repaso');
+      const lis = S.orden[a.id].map(i => {
+        const q = a.items[i], st = S.log[a.id][i];
+        const nota = st.r.length === 1 ? `<span class="nota">✓ al primer intento · +${fmt(vI)} pts</span>` : `<span class="nota err">resuelta en ${st.r.length} intentos · 0 pts</span>`;
+        return `<li>${q.resumen ? esc(q.resumen) : limpiar(q.texto.split('<span class="mini-row">')[0])}<span class="resp">→ ${q.opciones[q.correcta].texto}</span>${nota}</li>`;
+      }).join('');
+      card.innerHTML = `<h3>✓ Actividad completada</h3><p class="contexto" style="margin:0">${e.aciertos} de ${e.n} al primer intento · <b>${fmt(e.puntos)} de ${fmt(e.max)} pts</b></p><ol>${lis}</ol><div class="q-next" style="margin:0 0 12px"></div>`;
+      const b = el('button', 'btn sm', textoContinuar(a)); b.type = 'button';
+      b.addEventListener('click', () => siguiente(a));
+      $('.q-next', card).appendChild(b);
+      area.appendChild(card);
+    }
+  };
+  ctx.pintar(false);
+}
+
+function construir(){
+  $('#acts').innerHTML = '';
+  const R = { mapa:renderArrastre, clasif:renderArrastre, casos:renderCasos, tabla:renderTabla, pasos:renderPasos, orden:renderOrden, hist:renderHist };
+  ACTS.forEach(a => R[a.tipo](a));
+}
+
+/* ============================================================
+   TABLAS DE PONDERACIÓN Y DE RESULTADOS
+============================================================ */
+function tablaPonderacion(conResultados){
+  let h = '<table class="pond"><thead><tr><th>Actividad</th>' + (conResultados ? '<th>Aciertos</th><th>Puntos</th>' : '<th>Reactivos</th><th>c/u</th>') + '<th>Vale</th></tr></thead><tbody>';
+  Object.keys(BLOQUES).forEach(b => {
+    let max = 0, pts = 0, n = 0, ac = 0;
+    ACTS.filter(a => a.bloque === b).forEach(a => {
+      const e = conResultados ? est(a) : null;
+      max += valorAct(a); n += a.items.length; if (e){ pts += e.puntos; ac += e.aciertos; }
+      h += `<tr class="${clave(a) === 'calc' ? 'dest' : ''}"><td>${a.icono} ${a.corto}<span class="tag">${TIPO_TXT(a)}${a.tipo === 'mapa' ? ' · diagnóstico' : ''}</span></td>` +
+        (conResultados ? `<td>${e.aciertos}/${e.n}</td><td>${fmt(e.puntos)}</td>` : `<td>${a.items.length}</td><td>${aprox(valorItem(a))}</td>`) + `<td>${fmt(valorAct(a))}</td></tr>`;
+    });
+    h += `<tr class="sub"><td>${BLOQUE_TXT[b]}</td>` + (conResultados ? `<td>${ac}/${n}</td><td>${fmt(pts)}</td>` : `<td>${n}</td><td></td>`) + `<td>${fmt(max)}</td></tr>`;
+  });
+  const T = conResultados ? totales() : null;
+  if (T && T.penal) h += `<tr class="sub"><td>Penalización por ${T.salidas} salidas de la pantalla</td><td></td><td>−${fmt(T.penal)}</td><td></td></tr>`;
+  h += '<tr class="tot"><td>Calificación final</td>' + (conResultados ? `<td>${T.aciertos}/${T.n}</td><td>${T.cal.toFixed(1)}</td>` : `<td>${ACTS.reduce((s, a) => s + a.items.length, 0)}</td><td></td>`) + '<td>10.0</td></tr></tbody></table>';
+  return h;
+}
+
+/* ============================================================
+   REPORTE: código de verificación, CSV y Microsoft Forms
+============================================================ */
+const SAL = 'CDI1·LIM·CCH-Ote';
+function codigo(str){
+  const s = SAL + '|' + str;
+  let h = 5381;
+  for (let i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
+  return (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+}
+/* Detalle compacto: u1b-v1;cuenta;calificación;A1=111111;…;D4=1121111;#CÓDIGO
+   Cada dígito es el número de intentos que necesitó un reactivo (1 = acierto al primer intento),
+   en el orden en que los reactivos están escritos en este archivo (no en el orden aleatorio que vio el alumno). */
+function cadenaDetalle(){
+  const cuerpo = [S.demo ? EXAMEN + '-DEMO' : EXAMEN, S.alumno.cuenta, totales().cal.toFixed(1)]
+    .concat(ACTS.map(a => a.id.toUpperCase() + '=' + S.log[a.id].map(x => Math.min(9, x.r.length)).join('')), ['SAL=' + (S.salidas || 0)]).join(';');
+  return cuerpo + ';#' + codigo(cuerpo);
+}
+function analizarDetalle(linea){
+  const m = new RegExp('^\\s*"?(' + EXAMEN + '[^#]*);#([0-9A-Fa-f]{8})"?\\s*$').exec(linea);
+  if (!m) return null;
+  const partes = m[1].split(';');
+  let pts = 0, completo = true;
+  ACTS.forEach(a => {
+    const par = partes.find(x => x.startsWith(a.id.toUpperCase() + '='));
+    const dig = par ? par.split('=')[1] : '';
+    if (dig.length !== a.items.length) completo = false;
+    pts += (dig.split('').filter(c => c === '1').length / a.items.length) * valorAct(a);
+  });
+  const sal = partes.find(x => x.startsWith('SAL=')), salidas = sal ? (parseInt(sal.slice(4), 10) || 0) : 0;
+  return { demo:partes[0] !== EXAMEN, cuenta:partes[1], declarada:partes[2], salidas, recalculada:r1(Math.max(0, pts - penalizacion(salidas))).toFixed(1), codigoOk:codigo(m[1]) === m[2].toUpperCase(), completo };
+}
+function resumenTxt(){
+  const T = totales();
+  return `Calificación ${T.cal.toFixed(1)}/10 | ` + Object.entries(BLOQUES).map(([k, b]) => `${b.corto}: ${fmt(T.b[k].pts)}/${fmt(T.b[k].max)}`).join(' | ') + ' | ' +
+    Object.entries(CLAVE_TXT).map(([k, t]) => `${t} ${fmt(T.t[k].pts)}/${fmt(T.t[k].max)}`).join(' | ') +
+    ` | ${T.salidas} salidas de la pantalla (−${fmt(T.penal)} pts) | ${T.aciertos}/${T.n} aciertos al 1.er intento | ${T.fallidos} intentos fallidos | ${duracionMin()} min | intento ${S.intento}`;
+}
+function datosForms(){
+  return { TOK_NOMBRE:S.alumno.nombre, TOK_CUENTA:S.alumno.cuenta, TOK_GRUPO:S.alumno.grupo, TOK_FECHA:fechaTxt(),
+    TOK_CALIF:totales().cal.toFixed(1), TOK_RESUMEN:resumenTxt(), TOK_DETALLE:cadenaDetalle() };
+}
+const TOKENS = ['TOK_NOMBRE', 'TOK_CUENTA', 'TOK_GRUPO', 'TOK_FECHA', 'TOK_CALIF', 'TOK_RESUMEN', 'TOK_DETALLE'];
+/* Sustituye los marcadores TOK_* del vínculo rellenado previamente por los datos del alumno.
+   Devuelve null (sin configurar), {error} o {url, usados, faltan}. */
+function construirEnlaceForms(datos){
+  const url = (FORMS_PREFILL_URL || '').trim();
+  if (!url) return null;
+  const q = url.indexOf('?');
+  if (q < 0) return { error:'El vínculo del formulario no tiene parámetros (falta lo que va después de «?»).' };
+  let resto = url.slice(q + 1), ancla = '';
+  const h = resto.indexOf('#'); if (h >= 0){ ancla = resto.slice(h); resto = resto.slice(0, h); }
+  const usados = [];
+  const partes = resto.split('&').map(par => {
+    const i = par.indexOf('=');
+    if (i < 0) return par;
+    let v;
+    try { v = decodeURIComponent(par.slice(i + 1)); } catch (e) { return par; }
+    if (!/TOK_[A-Z]+/.test(v)) return par;
+    const json = /^\s*[\["]/.test(v);   // Forms envuelve algunas respuestas entre comillas
+    const nuevo = v.replace(/TOK_[A-Z]+/g, t => {
+      if (!Object.prototype.hasOwnProperty.call(datos, t)) return t;
+      usados.push(t);
+      const d = String(datos[t]);
+      return json ? d.replace(/\\/g, '\\\\').replace(/"/g, '\\"') : d;
+    });
+    return par.slice(0, i) + '=' + encodeURIComponent(nuevo);
+  });
+  if (!usados.length) return { error:'No encontré los marcadores TOK_NOMBRE, TOK_CUENTA… dentro del vínculo del formulario.' };
+  return { url:url.slice(0, q) + '?' + partes.join('&') + ancla, usados, faltan:TOKENS.filter(t => !usados.includes(t)) };
+}
+function textoResultado(){
+  const d = datosForms();
+  return [`Nombre: ${d.TOK_NOMBRE}`, `Cuenta: ${d.TOK_CUENTA}`, `Grupo: ${d.TOK_GRUPO}`, `Fecha y hora: ${d.TOK_FECHA}`,
+    `Calificación: ${d.TOK_CALIF}`, `Resumen: ${d.TOK_RESUMEN}`, `Detalle: ${d.TOK_DETALLE}`].join('\n');
+}
+
+function csvCelda(v){
+  let s = String(v == null ? '' : v);
+  if (/^[=+\-@\t]/.test(s) && isNaN(Number(s))) s = "'" + s;      // evita que Excel lo interprete como fórmula
+  return /[",\r\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function generarCSV(){
+  const T = totales(), fila = arr => arr.map(csvCelda).join(',');
+  const L = [];
+  L.push(fila(['Fecha y hora', 'Nombre', 'Número de cuenta', 'Grupo', 'Calificación final (0-10)', 'Aciertos al 1.er intento', 'Total de reactivos', 'Intentos fallidos',
+    'Duración (min)', 'Intento n.º (en este dispositivo)', 'Salidas de la pantalla', 'Penalización por salidas (pts)'].concat(Object.values(BLOQUES).map(b => `${b.nombre} (puntos / máximo)`),
+    Object.values(CLAVE_TXT).map(t => `${t} (puntos)`), ['Detalle con código de verificación'])));
+  L.push(fila([fechaTxt(), S.alumno.nombre, S.alumno.cuenta, S.alumno.grupo, T.cal.toFixed(1), T.aciertos, T.n, T.fallidos, duracionMin(), S.intento, T.salidas, fmt(T.penal),
+    ].concat(Object.keys(BLOQUES).map(k => `${fmt(T.b[k].pts)} / ${fmt(T.b[k].max)}`), Object.keys(CLAVE_TXT).map(k => fmt(T.t[k].pts)), [cadenaDetalle()])));
+  L.push('');
+  L.push(fila(['Bloque', 'Actividad', 'Tipo', 'Reactivos', 'Valor por reactivo', 'Valor total', 'Aciertos al 1.er intento', 'Puntos obtenidos']));
+  ACTS.forEach(a => { const e = est(a); L.push(fila([BLOQUE_TXT[a.bloque], limpiar(a.titulo), TIPO_TXT(a), e.n, valorItem(a).toFixed(4), fmt(e.max), e.aciertos, fmt(e.puntos)])); });
+  L.push('');
+  L.push(fila(['Bloque', 'Actividad', 'N.º', 'Reactivo', 'Respuesta correcta', 'Respuestas del alumno (en orden)', 'Intentos', 'Resultado', 'Valor del reactivo', 'Puntos obtenidos']));
+  ACTS.forEach(a => {
+    a.items.forEach((it, i) => {
+      const st = S.log[a.id][i];
+      const nombre = k => tieneOps(a, it) ? (it.opciones[k].txt || limpiar(it.opciones[k].texto)) : esNum(a, it) ? String(k) : a.tipo === 'orden' ? `Paso «${a.items[k].texto}»` : a.zonas[k];
+      const esperado = tieneOps(a, it) ? nombre(it.correcta) : esNum(a, it) ? fmtNum(it.ans) : a.tipo === 'orden' ? `Posición ${i + 1}` : a.zonas[it.dest];
+      const acierto = st.ok && st.r.length === 1 && !st.rev;
+      L.push(fila([BLOQUE_TXT[a.bloque], limpiar(a.titulo), i + 1, (a.tipo === 'mapa' ? 'Definición: ' : '') + (it.resumen ? it.resumen + (it.gen ? ' [' + it.gen + ']' : '') : limpiar(String(it.texto).split('<span class="mini-row">')[0])), esperado,
+        st.r.map(nombre).join(' | '), st.r.length, acierto ? 'Acierto (1.er intento)' : st.rev ? 'Error (se mostró la respuesta)' : (st.ok ? 'Error (resuelto en reintento)' : 'Sin resolver'),
+        valorItem(a).toFixed(4), (acierto ? valorItem(a) : 0).toFixed(4)]));
+    });
+  });
+  return '﻿' + L.join('\r\n');
+}
+
+/* ============================================================
+   PANTALLA DE RESULTADOS
+============================================================ */
+function estadoEnvio(msg, clase){ const e = $('#sendStatus'); e.className = 'send-status ' + (clase || ''); e.textContent = msg; return e; }
+function mostrarCierre(){
+  if (!S.fin){ S.fin = Date.now(); guardar(); }
+  const T = totales();
+  $('#cierreNombre').textContent = `${S.alumno.nombre} · cuenta ${S.alumno.cuenta} · grupo ${S.alumno.grupo} · ${fechaTxt()}`;
+  $('#finalScore').innerHTML = `${T.cal.toFixed(1)} <small>/ 10</small>`;
+  $('#finalPct').textContent = `${T.aciertos} de ${T.n} reactivos acertados al primer intento · ${duracionMin()} min · intento ${S.intento}` + (T.salidas ? ` · salió ${T.salidas} ${T.salidas === 1 ? 'vez' : 'veces'} de la pantalla${T.penal ? ` (−${fmt(T.penal)} pts)` : ''}` : '');
+  salirPantallaCompleta(); $('#vigia').classList.add('hidden');
+  $('#sumBloques').innerHTML = Object.entries(BLOQUES).map(([k, b]) => `<div class="summary-tile"><b>${fmt(T.b[k].pts)} / ${fmt(T.b[k].max)}</b><span>${b.nombre} · ${b.tema}</span></div>`).join('');
+  $('#tablaResultados').innerHTML = tablaPonderacion(true);
+  const rb = $('#restartBtn');
+  if (!S.demo && S.intento >= permitidos(S.alumno.cuenta)){ rb.disabled = true; rb.classList.add('restart-off'); rb.textContent = `Ya usaste tus ${permitidos(S.alumno.cuenta)} intentos`; }
+  else { rb.disabled = false; rb.classList.remove('restart-off'); rb.textContent = 'Reiniciar actividad'; }
+  const r = construirEnlaceForms(datosForms());
+  if (r){
+    $('#sendBlock').classList.remove('hidden');
+    $('#downloadBtn').classList.add('secondary');
+    $('#csvNote').innerHTML = 'Respaldo: si no puedes enviar el formulario, descarga el archivo <b>resultado_TUCUENTA.csv</b> y mándalo a tu profesor por el medio que te indique.';
+    if (r.error){ $('#sendBtn').removeAttribute('href'); estadoEnvio(r.error + ' Avisa a tu profesor y descarga el CSV como respaldo.', 'warn'); }
+    else $('#sendBtn').href = r.url;
+  }
+}
+$('#sendBtn').addEventListener('click', e => {
+  if (!$('#sendBtn').getAttribute('href')){ e.preventDefault(); return; }
+  estadoEnvio('Se abrió el formulario en otra pestaña. Presiona «Enviar» allá y espera la confirmación. Si no se abrió, permite las ventanas emergentes o usa el respaldo en CSV.', 'ok');
+});
+$('#copyBtn').addEventListener('click', async () => {
+  const txt = textoResultado();
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; }
+  catch (e){
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+  }
+  estadoEnvio(ok ? 'Resultado copiado. Pégalo donde tu profesor te indique.' : 'No se pudo copiar automáticamente; usa el botón de descarga (CSV).', ok ? 'ok' : 'warn');
+});
+$('#downloadBtn').addEventListener('click', () => {
+  const blob = new Blob([generarCSV()], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `resultado_${S.alumno.cuenta || 'reporte'}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+let tReinicio = 0;
+$('#restartBtn').addEventListener('click', e => {
+  if (S && !S.demo && S.intento >= permitidos(S.alumno.cuenta)) return;
+  if (S && S.demo){ location.reload(); return; }
+  if (Date.now() - tReinicio < 4000){ borrarGuardado(); location.reload(); return; }
+  tReinicio = Date.now();
+  e.target.textContent = '¿Seguro? Toca otra vez para borrar este intento';
+  setTimeout(() => { e.target.textContent = 'Reiniciar actividad'; }, 4000);
+});
+
+/* ============================================================
+   REGISTRO DEL ALUMNO E INICIO
+============================================================ */
+function validarRegistro(){
+  const nombre = $('#inNombre').value.trim().replace(/\s+/g, ' ');
+  const cuenta = $('#inCuenta').value.trim();
+  const grupo = $('#inGrupo').value.trim();
+  const vN = nombre.length >= 5 && /\s/.test(nombre), vC = /^\d{9}$/.test(cuenta), vG = GRUPOS.includes(grupo);
+  const vK = !CLAVE_ACCESO_COD || hashClave($('#inClave').value) === codDe(CLAVE_ACCESO_COD);
+  $('#f-nombre').classList.toggle('invalid', !vN);
+  $('#f-cuenta').classList.toggle('invalid', !vC);
+  $('#f-grupo').classList.toggle('invalid', !vG);
+  $('#f-clave').classList.toggle('invalid', !vK);
+  if (!(vN && vC && vG && vK)){ const f = $('.field.invalid input, .field.invalid select'); if (f) f.focus(); return null; }
+  return { nombre, cuenta, grupo };
+}
+function iniciar(estado, pagina){
+  S = estado;
+  materializar(S.seed);   /* reconstruye exactamente los datos de este intento */
+  construir();
+  if (pagina === 'cierre') mostrarCierre();
+  mostrar(pagina);
+  if (!S.demo && !S.fin) activarVigilancia();
+}
+$('#startBtn').addEventListener('click', () => {
+  const al = validarRegistro();
+  if (!al) return;
+  const msg = $('#regMsg'); msg.classList.add('hidden'); $('#extraBox').classList.add('hidden');
+  if (leerIntentos(al.cuenta) >= permitidos(al.cuenta)){
+    msg.textContent = `La cuenta ${al.cuenta} ya usó sus ${permitidos(al.cuenta)} intentos en este dispositivo. Si terminaste, usa «Ver mis resultados» en el recuadro de arriba para enviar tu calificación. Si tu profesor te autoriza otro intento, escribe abajo el código que te dé.`;
+    msg.classList.remove('hidden'); ofrecerCodigoExtra(al.cuenta); return;
+  }
+  const s = nuevoEstado(al);
+  s.intento = contarIntento(al.cuenta);
+  S = s; guardar();
+  iniciar(s, ACTS[0].id);
+});
+['inNombre', 'inCuenta', 'inGrupo', 'inClave'].forEach(id => {
+  $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#startBtn').click(); } });
+  ['input', 'change'].forEach(t => $('#' + id).addEventListener(t, e => e.target.closest('.field').classList.remove('invalid')));
+});
+$('#inCuenta').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 9); if (v !== e.target.value) e.target.value = v; });
+GRUPOS.forEach(g => { const o = document.createElement('option'); o.value = o.textContent = g; $('#inGrupo').appendChild(o); });
+if (CLAVE_ACCESO_COD) $('#f-clave').classList.remove('hidden');
+$('#ojoBtn').addEventListener('click', () => {
+  const inp = $('#inClave'), ver = inp.type === 'password';
+  inp.type = ver ? 'text' : 'password';
+  $('#ojoBtn').textContent = ver ? '🙈' : '👁';
+  $('#ojoBtn').setAttribute('aria-pressed', String(ver));
+  $('#ojoBtn').setAttribute('aria-label', ver ? 'Ocultar la clave' : 'Mostrar la clave');
+  inp.focus();
+});
+
+function ofrecerContinuar(g){
+  const box = $('#resumeBox');
+  const hechos = ACTS.reduce((s, a) => s + g.log[a.id].filter(x => x.ok).length, 0), n = ACTS.reduce((s, a) => s + a.items.length, 0);
+  box.classList.remove('hidden');
+  box.innerHTML = `<b>Hay una evaluación guardada en este dispositivo</b><br><span></span><div class="row"></div>`;
+  $('span', box).textContent = `${g.alumno.nombre} · cuenta ${g.alumno.cuenta} · ` + (g.fin ? 'terminada' : `avance: ${hechos} de ${n} reactivos`);
+  const b1 = el('button', 'btn sm', g.fin ? 'Ver mis resultados' : 'Continuar donde me quedé'); b1.type = 'button';
+  b1.addEventListener('click', () => iniciar(g, g.fin ? 'cierre' : g.pagina));
+  const b2 = el('button', 'btn sm ghost-btn', 'Empezar de nuevo'); b2.type = 'button';
+  b2.addEventListener('click', () => { box.classList.add('hidden'); $('#inNombre').focus(); });
+  $('.row', box).appendChild(b1); $('.row', box).appendChild(b2);
+}
+
+/* ============================================================
+   MODO PROFESOR  (abrir la página con  ?profesor=1 )
+============================================================ */
+function estadoDemo(){
+  const s = nuevoEstado({ nombre:'ALUMNO DE PRUEBA', cuenta:'000000000', grupo:'DEMO' });
+  s.demo = true; s.inicio = Date.now() - 27 * 60000; s.salidas = Math.floor(Math.random() * 4);
+  ACTS.forEach(a => a.items.forEach((it, i) => {
+    let bien, otra;
+    if (tieneOps(a, it)){ bien = it.correcta; otra = (bien + 1) % it.opciones.length; }
+    else if (esNum(a, it)){ bien = fmtNum(it.ans); otra = fmtNum(it.ans + 1); }
+    else if (a.tipo === 'orden'){ bien = i; otra = (i + 1) % a.items.length; }
+    else { bien = it.dest; otra = Object.keys(a.zonas).find(k => k !== bien); }
+    s.log[a.id][i] = { r:Math.random() < 0.8 ? [bien] : [otra, bien], ok:true };
+  }));
+  return s;
+}
+function panelProfesor(){
+  const p = el('div', 'card prof');
+  const r = construirEnlaceForms(Object.fromEntries(TOKENS.map(t => [t, t])));
+  let estado, cls;
+  if (!r){ estado = 'FORMS_PREFILL_URL está vacío: los alumnos solo verán el botón de descarga del CSV.'; cls = 'warn'; }
+  else if (r.error){ estado = r.error; cls = 'warn'; }
+  else if (r.faltan.length){ estado = `Vínculo detectado, pero faltan marcadores: ${r.faltan.join(', ')}. Esas preguntas llegarán vacías.`; cls = 'warn'; }
+  else { estado = 'Vínculo de Forms correcto: se encontraron los 7 marcadores.'; cls = 'ok'; }
+  p.innerHTML =
+    `<h3>👨‍🏫 Panel docente</h3><p>Se abre con la clave docente desde «Acceso docente» (al pie del registro) o con <span class="mono">?profesor=1</span>. Ciérralo recargando la página.</p>` +
+    `<p><b>1. Envío a Microsoft Forms</b></p><div class="estado ${cls}">${estado}</div>` +
+    `<p><b>Configuración actual:</b> clave de acceso ${CLAVE_ACCESO_COD ? '<b>activada</b>' : 'desactivada'} · ${MAX_INTENTOS} intentos por cuenta en cada dispositivo · ${AVISOS_SALIDA} advertencias por salir de la pantalla y −${fmt(PENALIZACION_SALIDA)} pts por cada salida posterior · ${GRUPOS.length} grupos en el selector · prefijo del Detalle <span class="mono">${EXAMEN}</span>.</p>` +
+    `<p><b>2. Probar sin resolver los ${ACTS.reduce((s, a) => s + a.items.length, 0)} reactivos</b><br>Genera un intento ficticio (ALUMNO DE PRUEBA) para revisar la pantalla de resultados, el CSV y el envío a Forms.</p>` +
+    `<div class="row"><button type="button" class="btn sm" id="demoBtn">Ver resultados con datos de ejemplo</button></div>` +
+    `<p><b>3. Verificar respuestas recibidas</b><br>Copia de Excel la columna <i>Detalle</i> (una o varias celdas) y pégala aquí. Se recalcula la calificación a partir del detalle y se revisa el código.</p>` +
+    `<textarea id="verIn" placeholder="${EXAMEN};324123456;8.7;A1=11111;A2=…;#A1B2C3D4"></textarea>` +
+    `<div class="row"><button type="button" class="btn sm ghost-btn" id="verBtn">Verificar</button></div><div class="tabla-wrap" id="verOut"></div>`;
+  $('#profBox').appendChild(p);
+  seccionesDocente(p);
+  $('#demoBtn').addEventListener('click', () => iniciar(estadoDemo(), 'cierre'));
+  $('#verBtn').addEventListener('click', () => {
+    const lineas = $('#verIn').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    let h = '<table class="pond"><thead><tr><th>Cuenta</th><th>Salidas</th><th>Declarada</th><th>Recalculada</th><th>Dictamen</th></tr></thead><tbody>';
+    lineas.forEach(l => {
+      const d = analizarDetalle(l);
+      if (!d){ h += `<tr><td colspan="5">✗ Formato no reconocido: ${limpiar(l).slice(0, 40)}…</td></tr>`; return; }
+      const bien = d.codigoOk && d.completo && d.declarada === d.recalculada && !d.demo;
+      const motivo = d.demo ? '✗ Es un intento de PRUEBA' : !d.codigoOk ? '✗ Código no coincide (texto modificado)' : !d.completo ? '✗ Detalle incompleto' : d.declarada !== d.recalculada ? '✗ Calificación alterada' : '✓ Válido';
+      h += `<tr><td>${limpiar(d.cuenta)}</td><td>${d.salidas}</td><td>${limpiar(d.declarada)}</td><td>${d.recalculada}</td><td style="color:${bien ? '#1E5B3C' : '#8E332C'}">${motivo}</td></tr>`;
+    });
+    $('#verOut').innerHTML = lineas.length ? h + '</tbody></table>' : '';
+  });
+}
+
+/* ============================================================
+   CLAVES (se guardan como código: el archivo es público)
+============================================================ */
+const normClave = t => String(t || '').trim().toUpperCase().replace(/\s+/g, '');
+function hashClave(t){ const s = normClave(t); return s ? codigo('CLAVE|' + s) + codigo('CLAVE2|' + s) : ''; }
+/* Lee lo que el profesor pegó en CLAVE_..._COD: acepta el código de 16 caracteres aunque venga con
+   texto alrededor («Código: …»); si lo que hay es la clave sin convertir, también funciona. */
+function codDe(v){
+  const t = String(v || '').trim(); if (!t) return '';
+  const m = t.toUpperCase().match(/(^|[^0-9A-F])([0-9A-F]{16})([^0-9A-F]|$)/);
+  return m ? m[2] : hashClave(t);
+}
+const esCodigoLimpio = v => /^[0-9A-F]{16}$/i.test(String(v || '').trim());
+
+/* ============================================================
+   INTENTOS POR NÚMERO DE CUENTA (en este dispositivo)
+   intentos usados: LS_INT · intentos extra autorizados por el profesor: LS_EXTRA
+============================================================ */
+const LS_EXTRA = 'cdi1_lim_extra';
+function leerMapa(k){ try { const m = JSON.parse(localStorage.getItem(k) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
+function escribirMapa(k, m){ try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) {} }
+const extraDe = cuenta => +(leerMapa(LS_EXTRA)[cuenta] || 0);
+const permitidos = cuenta => MAX_INTENTOS + extraDe(cuenta);
+function darIntentoExtra(cuenta, n){ const m = leerMapa(LS_EXTRA); m[cuenta] = (+(m[cuenta] || 0)) + (n || 1); escribirMapa(LS_EXTRA, m); }
+function borrarIntentos(cuenta){
+  [LS_INT, LS_EXTRA].forEach(k => { const m = leerMapa(k); delete m[cuenta]; escribirMapa(k, m); });
+  const g = cargar(); if (g && g.alumno.cuenta === cuenta) borrarGuardado();
+}
+/* Código de intento extra a distancia: autoriza el intento n de una cuenta (6 caracteres) */
+const codigoExtra = (cuenta, n) => codigo('EXTRA|' + cuenta + '|' + n).slice(0, 6);
+
+/* ============================================================
+   VIGILANCIA DE LA PANTALLA
+   - Cada vez que el alumno sale de la evaluación (otra pestaña, otra app,
+     otra ventana durante 1 s o más, cerrar o recargar) se cuenta una salida.
+   - Las primeras AVISOS_SALIDA solo generan advertencia; cada salida
+     posterior descuenta PENALIZACION_SALIDA puntos de la calificación.
+   - Pantalla completa (donde el navegador la permite) y bloqueo del botón «atrás».
+============================================================ */
+const penalizacion = n => Math.max(0, (n || 0) - AVISOS_SALIDA) * PENALIZACION_SALIDA;
+const vigilando = () => !!S && !S.demo && !S.fin && ACTS.some(a => a.id === paginaActual);
+let fueraDesde = 0, fueraOculta = false, fsLograda = false, trampaActiva = false;
+const fsElemento = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+function pedirPantallaCompleta(){
+  const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (!f || fsElemento()) return;
+  try { const p = f.call(d, { navigationUI:'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function salirPantallaCompleta(){
+  const f = document.exitFullscreen || document.webkitExitFullscreen;
+  if (f && fsElemento()){ try { const p = f.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+}
+function marcarSalida(){
+  if (!vigilando() || fueraDesde) return;
+  fueraDesde = Date.now(); S.ausente = fueraDesde; guardar();
+}
+function marcarRegreso(){
+  if (!fueraDesde) return;
+  const dur = Date.now() - fueraDesde, oculta = fueraOculta;
+  fueraDesde = 0; fueraOculta = false;
+  if (!S) return;
+  delete S.ausente;
+  if (oculta || dur >= 1000) registrarSalida(); else guardar();
+}
+function registrarSalida(){
+  S.salidas = (S.salidas || 0) + 1;
+  guardar(); pintarEncabezado();
+  const n = S.salidas, pen = penalizacion(n);
+  const txt = n <= AVISOS_SALIDA
+    ? `<h3>⚠ Advertencia ${n} de ${AVISOS_SALIDA}</h3><p>Saliste de la pantalla de la evaluación (cambiaste de pestaña, de aplicación o de ventana). Durante el examen debes permanecer en esta pantalla.</p><p>${n < AVISOS_SALIDA ? `Te queda ${AVISOS_SALIDA - n === 1 ? 'una advertencia' : (AVISOS_SALIDA - n) + ' advertencias'}.` : 'Esta fue tu última advertencia.'} A partir de la salida ${AVISOS_SALIDA + 1} se descuentan <b>${fmt(PENALIZACION_SALIDA)} pts</b> por cada una.</p>`
+    : `<h3>⛔ Penalización</h3><p>Saliste de la pantalla de la evaluación por <b>${n}.ª vez</b>. Se descontaron <b>${fmt(PENALIZACION_SALIDA)} pts</b>; llevas <b>−${fmt(pen)} pts</b> en total.</p><p>Tu profesor verá en tu reporte cuántas veces saliste.</p>`;
+  mostrarVigia(txt, 'Volver a la evaluación');
+}
+function mostrarVigia(html, boton){
+  const v = $('#vigia');
+  $('.vigia-txt', v).innerHTML = html;
+  $('#vigiaBtn').textContent = boton;
+  v.classList.remove('hidden');
+  $('#vigiaBtn').focus({ preventScroll:true });
+}
+function cerrarVigia(){ $('#vigia').classList.add('hidden'); if (vigilando()) pedirPantallaCompleta(); }
+function avisoBreve(t){
+  const a = $('#toast'); a.textContent = t; a.classList.remove('hidden');
+  clearTimeout(avisoBreve.t); avisoBreve.t = setTimeout(() => a.classList.add('hidden'), 3500);
+}
+function activarVigilancia(){
+  if (S.ausente){ delete S.ausente; registrarSalida(); }   // la página se cerró o recargó durante el examen
+  pedirPantallaCompleta();
+  if (!trampaActiva){ try { history.pushState({ evaluacion:1 }, ''); trampaActiva = true; } catch (e) {} }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ marcarSalida(); if (fueraDesde) fueraOculta = true; }
+  else marcarRegreso();
+});
+window.addEventListener('blur', marcarSalida);
+window.addEventListener('focus', marcarRegreso);
+window.addEventListener('pagehide', () => { if (vigilando()){ S.ausente = S.ausente || Date.now(); guardar(); } });
+window.addEventListener('beforeunload', e => { if (vigilando()){ e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('popstate', () => {
+  if (!vigilando()) return;
+  try { history.pushState({ evaluacion:1 }, ''); } catch (e) {}
+  avisoBreve('No puedes salir de la evaluación con el botón «atrás». Termina las actividades para ver tus resultados.');
+});
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
+  if (fsElemento()){ fsLograda = true; return; }
+  if (fsLograda && vigilando() && $('#vigia').classList.contains('hidden'))
+    mostrarVigia('<h3>Pantalla completa desactivada</h3><p>La evaluación se resuelve en pantalla completa. Presiona el botón para regresar a ella. Salir a otra pestaña o aplicación cuenta como salida.</p>', 'Volver a pantalla completa');
+}));
+
+/* ============================================================
+   REGISTRO: intento extra con código del profesor
+============================================================ */
+function ofrecerCodigoExtra(cuenta){
+  const box = $('#extraBox'); box.classList.remove('hidden'); box.dataset.cuenta = cuenta;
+  $('#inExtra').value = ''; $('#extraMsg').textContent = '';
+}
+$('#extraBtn').addEventListener('click', () => {
+  const cuenta = $('#extraBox').dataset.cuenta, n = leerIntentos(cuenta) + 1;
+  if ($('#inExtra').value.trim().toUpperCase() !== codigoExtra(cuenta, n)){ $('#extraMsg').textContent = 'El código no es válido para esta cuenta. Revísalo con tu profesor.'; return; }
+  const m = leerMapa(LS_EXTRA); m[cuenta] = Math.max(+(m[cuenta] || 0), n - MAX_INTENTOS); escribirMapa(LS_EXTRA, m);
+  $('#extraBox').classList.add('hidden'); $('#regMsg').classList.add('hidden');
+  $('#startBtn').click();
+});
+$('#inExtra').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#extraBtn').click(); } });
+
+/* ============================================================
+   ACCESO DOCENTE (con clave): panel del profesor
+============================================================ */
+function abrirDocente(){
+  const box = $('#profBox');
+  if (box.querySelector('.prof')) { box.scrollIntoView({ behavior:'smooth' }); return; }
+  if (!CLAVE_DOCENTE_COD){ panelProfesor(); return; }
+  box.innerHTML = '';
+  const c = el('div', 'card prof', `<h3>👨‍🏫 Acceso docente</h3><p>Escribe la clave docente para abrir el panel del profesor.</p>
+    <div class="field" id="f-doc"><div class="pw"><input type="password" id="inDoc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Clave docente"><button type="button" class="ojo" id="ojoDoc" aria-label="Mostrar la clave">👁</button></div><p class="err">Clave incorrecta.</p></div>
+    <div class="row"><button type="button" class="btn sm" id="docBtn">Entrar</button></div>`);
+  box.appendChild(c);
+  const entrar = () => {
+    if (hashClave($('#inDoc').value) !== codDe(CLAVE_DOCENTE_COD)){ $('#f-doc').classList.add('invalid'); return; }
+    box.innerHTML = ''; panelProfesor(); box.scrollIntoView({ behavior:'smooth' });
+  };
+  $('#docBtn').addEventListener('click', entrar);
+  $('#inDoc').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); entrar(); } $('#f-doc').classList.remove('invalid'); });
+  $('#ojoDoc').addEventListener('click', () => { const i = $('#inDoc'); i.type = i.type === 'password' ? 'text' : 'password'; $('#ojoDoc').textContent = i.type === 'password' ? '👁' : '🙈'; i.focus(); });
+  $('#inDoc').focus();
+  c.scrollIntoView({ behavior:'smooth' });
+}
+$('#docenteLink').addEventListener('click', abrirDocente);
+
+/* Secciones del panel: intentos de este dispositivo, intento extra a distancia y claves nuevas */
+function seccionesDocente(p){
+  const s = el('div', 'docente-extra');
+  s.innerHTML =
+    `<p><b>4. Intentos en este dispositivo</b><br>Cada número de cuenta tiene ${MAX_INTENTOS} intentos. Aquí puedes dar un intento más o borrar los intentos de una cuenta (también borra su evaluación guardada en este dispositivo).</p>` +
+    `<div class="tabla-wrap" id="intTabla"></div>` +
+    `<div class="row"><input type="text" id="intCuenta" class="mini-in" inputmode="numeric" maxlength="9" placeholder="Número de cuenta"><button type="button" class="btn sm" id="intMas">+1 intento</button><button type="button" class="btn sm ghost-btn" id="intBorrar">Borrar sus intentos</button></div>` +
+    `<p class="estado" id="intMsg"></p>` +
+    `<p><b>5. Intento extra a distancia</b><br>Si el alumno usa su propio celular, genera un código y díctaselo: lo escribe en el registro cuando la página le avise que ya no tiene intentos. Cada código sirve para una cuenta y un número de intento.</p>` +
+    `<div class="row"><input type="text" id="codCuenta" class="mini-in" inputmode="numeric" maxlength="9" placeholder="Número de cuenta"><select id="codN" class="mini-in">${[3, 4, 5, 6].map(n => `<option value="${n}">intento ${n}</option>`).join('')}</select><button type="button" class="btn sm" id="codBtn">Generar código</button></div>` +
+    `<p class="estado" id="codOut"></p>` +
+    `<p><b>6. Cambiar una clave</b><br>Escribe la clave nueva y copia el código que aparece. En <span class="mono">index.html</span> pégalo entre las comillas de <span class="mono">CLAVE_ACCESO_COD</span> (alumnos) o de <span class="mono">CLAVE_DOCENTE_COD</span> (profesor).</p>` +
+    `<div class="row"><input type="text" id="nuevaClave" class="mini-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave nueva"><button type="button" class="btn sm ghost-btn" id="claveBtn">Generar código</button></div>` +
+    `<div class="estado hidden" id="claveOut"><p style="margin:0 0 6px">Código de esa clave (copia solo esto):</p><div class="row"><input type="text" id="claveCod" class="mini-in mono" readonly style="font-size:17px;letter-spacing:.06em"><button type="button" class="btn sm" id="claveCopiar">Copiar</button></div>` +
+    `<p style="margin:8px 0 0">En <span class="mono">index.html</span> la línea debe quedar así (con las comillas simples):</p><p class="mono" id="claveLinea" style="margin:4px 0 0;word-break:break-all"></p></div>` +
+    (esCodigoLimpio(CLAVE_ACCESO_COD) || !CLAVE_ACCESO_COD ? '' : `<p class="estado warn">Aviso: <span class="mono">CLAVE_ACCESO_COD</span> no contiene solo un código de 16 caracteres. La clave funciona, pero corrige la línea para que nadie pueda leerla en el archivo.</p>`) +
+    (esCodigoLimpio(CLAVE_DOCENTE_COD) || !CLAVE_DOCENTE_COD ? '' : `<p class="estado warn">Aviso: <span class="mono">CLAVE_DOCENTE_COD</span> no contiene solo un código de 16 caracteres. La clave funciona, pero corrige la línea para que nadie pueda leerla en el archivo.</p>`);
+  p.appendChild(s);
+  const pintar = () => {
+    const usados = leerMapa(LS_INT), extra = leerMapa(LS_EXTRA), cuentas = [...new Set(Object.keys(usados).concat(Object.keys(extra)))].sort();
+    $('#intTabla').innerHTML = cuentas.length
+      ? '<table class="pond"><thead><tr><th>Cuenta</th><th>Usados</th><th>Permitidos</th><th></th></tr></thead><tbody>' +
+        cuentas.map(c => `<tr><td>${esc(c)}</td><td>${+(usados[c] || 0)}</td><td>${permitidos(c)}</td><td><button type="button" class="btn sm ghost-btn" data-c="${esc(c)}">Usar esta cuenta</button></td></tr>`).join('') + '</tbody></table>'
+      : '<p class="fig-cap">Todavía no hay intentos registrados en este dispositivo.</p>';
+    $('#intTabla').querySelectorAll('button[data-c]').forEach(b => b.addEventListener('click', () => { $('#intCuenta').value = b.dataset.c; }));
+  };
+  const cuentaOk = id => { const c = $(id).value.trim(); return /^\d{9}$/.test(c) ? c : null; };
+  $('#intMas').addEventListener('click', () => {
+    const c = cuentaOk('#intCuenta'); if (!c){ $('#intMsg').textContent = 'Escribe un número de cuenta de 9 dígitos.'; return; }
+    darIntentoExtra(c, 1); pintar(); $('#intMsg').textContent = `Listo: la cuenta ${c} ahora tiene ${permitidos(c)} intentos permitidos en este dispositivo.`;
+  });
+  let tBorrar = 0;
+  $('#intBorrar').addEventListener('click', e => {
+    const c = cuentaOk('#intCuenta'); if (!c){ $('#intMsg').textContent = 'Escribe un número de cuenta de 9 dígitos.'; return; }
+    if (Date.now() - tBorrar > 4000){ tBorrar = Date.now(); e.target.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { e.target.textContent = 'Borrar sus intentos'; }, 4000); return; }
+    borrarIntentos(c); tBorrar = 0; e.target.textContent = 'Borrar sus intentos'; pintar();
+    $('#resumeBox').classList.add('hidden');
+    $('#intMsg').textContent = `Se borraron los intentos de la cuenta ${c} en este dispositivo: su próximo intento será el 1.`;
+  });
+  $('#codBtn').addEventListener('click', () => {
+    const c = cuentaOk('#codCuenta'); if (!c){ $('#codOut').textContent = 'Escribe un número de cuenta de 9 dígitos.'; return; }
+    const n = +$('#codN').value;
+    $('#codOut').innerHTML = `Código para que la cuenta ${c} haga su intento ${n}: <b class="mono" style="font-size:18px;letter-spacing:.1em">${codigoExtra(c, n)}</b>`;
+  });
+  $('#claveBtn').addEventListener('click', () => {
+    const h = hashClave($('#nuevaClave').value), o = $('#claveOut');
+    if (!h){ o.classList.add('hidden'); return; }
+    o.classList.remove('hidden'); $('#claveCod').value = h;
+    $('#claveLinea').textContent = `const CLAVE_DOCENTE_COD = '${h}';   (o CLAVE_ACCESO_COD para la de los alumnos)`;
+  });
+  $('#claveCopiar').addEventListener('click', async () => {
+    const i = $('#claveCod'); let ok = false;
+    try { await navigator.clipboard.writeText(i.value); ok = true; } catch (e) { i.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+    $('#claveCopiar').textContent = ok ? '✓ Copiado' : 'Selecciónalo y cópialo';
+    setTimeout(() => { $('#claveCopiar').textContent = 'Copiar'; }, 2500);
+  });
+  pintar();
+}
+
+$('#vigiaBtn').addEventListener('click', cerrarVigia);
+
+/* ============================================================
+   INICIO
+============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  $('#tablaPesos').innerHTML = tablaPonderacion(false);
+  pintarEncabezado();
+  const g = cargar();
+  if (g) ofrecerContinuar(g);
+  if (/[?&#]profesor(=1)?\b/.test(location.search + location.hash)) abrirDocente();
+});
+</script>
+</body>
+</html>
